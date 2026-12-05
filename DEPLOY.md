@@ -204,3 +204,21 @@ node server.js        # 打开 http://localhost:4173
 ```
 
 本地和线上是同一份代码，本地看着对，push 上去就是对的。
+
+### 让 push 自动触发部署（推荐做一次）
+
+默认情况下 push 到 GitHub 后，Render 不一定会自己重新构建，需要手动点一次部署。
+两种方式任选其一：
+
+**方式 A：打开自动部署**
+
+Render 控制台 → 选中 `qinglan-bridge` → Settings → Build & Deploy → Auto-Deploy 选 `Yes`。
+之后每次 `git push` 都会自动构建，最省事。
+
+**方式 B：用 Deploy Hook**
+
+Render 控制台 → Settings → Deploy Hook，复制那串 URL，
+粘贴到项目根目录的 `deploy-hook.txt`（一行，只放 URL，文件名必须是这个）。
+之后双击 `update-online.cmd` 会依次完成：推送 GitHub → 调 hook 触发部署。
+
+不管用哪种，部署完成后线上地址刷新（Ctrl+F5）即可看到新版本。

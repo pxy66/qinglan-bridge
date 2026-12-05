@@ -1,0 +1,15 @@
+How to get your Render Deploy Hook
+==================================
+
+1. Open https://dashboard.render.com and log in.
+2. Click the service: qinglan-bridge
+3. Go to Settings -> Deploy Hook
+4. Copy the URL (it looks like https://api.render.com/deploy/srv-xxxx?key=yyyy)
+5. Rename this file to deploy-hook.txt and paste ONLY the URL inside, nothing else.
+
+From then on, double-clicking update-online.cmd will:
+   push to GitHub  ->  call the hook  ->  Render rebuilds automatically.
+
+Alternative (simpler): Settings -> Build & Deploy -> Auto-Deploy -> Yes.
+With Auto-Deploy on, every git push to main rebuilds the site by itself,
+and you do not need deploy-hook.txt at all.
