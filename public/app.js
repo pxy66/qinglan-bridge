@@ -170,8 +170,228 @@ function renderTopbar() {
   $$('.nav a').forEach((a) => a.classList.toggle('active', a.dataset.nav === (active === '' ? 'home' : active)));
 }
 
-/* ------------------------------ 首页 ------------------------------ */
+/* ------------------------------ 首页（落地页） ------------------------------ */
+function cut(s, n) {
+  const t = String(s || '').replace(/\s+/g, ' ').trim();
+  return t.length > n ? `${t.slice(0, n)}…` : t;
+}
+
 async function viewHome() {
+  const s = state.stats || {};
+  let latest = [];
+  let topKb = [];
+  try {
+    const [a, b] = await Promise.all([api('/api/questions?sort=latest'), api('/api/knowledge')]);
+    latest = (a.items || []).slice(0, 3);
+    topKb = (b.items || []).slice(0, 3);
+  } catch (e) {}
+
+  // 舞台里固定用「上台紧张」这条示例，文字与配图一致；库里没这条时才退回静态文案
+  const pick = latest.find((q) => /紧张|发抖|上台/.test(q.title || ''));
+  const sampleTitle = pick ? pick.title : '第一次上台讲课，紧张到声音发抖，怎么破？';
+  const sampleSubject = pick ? pick.subject : '语文';
+  const sampleBody = pick ? pick.excerpt : '下周要去附中上第一节公开课，试讲时手抖、声音发飘，越提醒自己别紧张，抖得越厉害。';
+  const sampleId = pick ? pick.id : 'q_1001';
+
+  return `
+  <section class="landing-hero">
+    <div class="glow glow-a"></div>
+    <div class="glow glow-b"></div>
+    <p class="hero-eyebrow"><span class="dot-live"></span>师范生 × 一线教师 · 课堂经验共建</p>
+    <h1 class="hero-word">青蓝桥</h1>
+    <p class="hero-quote">青，取之于蓝，而青于蓝</p>
+    <p class="hero-sub">师范生把课堂里真实卡住的那一刻写下来，一线教师写下自己是怎么做的。<br class="br-lg"/>AI 先给初答，再把教师的经验学走——下一次相似的问题，第一个回答就已经更准。</p>
+    <div class="hero-cta">
+      <a class="btn btn-dark btn-xl" href="#/student">学生提问<span class="arw">→</span></a>
+      <a class="btn btn-line btn-xl" href="#/teacher">教师回答</a>
+    </div>
+    <p class="hero-alt">或者先逛逛 <a href="#/square">问答广场</a> —— 所有提问与回答公开可读，不用登录</p>
+  </section>
+
+  <section class="stage-wrap">
+    <div class="stage">
+      <div class="stage-top">
+        <span class="stage-dots"><i></i><i></i><i></i></span>
+        <span class="stage-url">青蓝桥 / 问答 #${esc(sampleId)}</span>
+        <span class="stage-tools">⌕　⤢</span>
+      </div>
+      <div class="stage-body">
+        <aside class="stage-side">
+          <div class="st-brand"><i>青</i>青蓝桥</div>
+          <div class="st-item">问答广场</div>
+          <div class="st-item">学生提问</div>
+          <div class="st-item">教师回答</div>
+          <div class="st-item">AI 知识库</div>
+          <div class="st-foot">${s.questions || 0} 个公开问题<br/>${s.knowledge || 0} 条经验已入库<br/>${s.reused || 0} 次被 AI 复用</div>
+        </aside>
+        <div class="stage-main">
+          <div class="st-q">
+            <div class="st-row">
+              <span class="st-pill">${esc(sampleSubject)}</span>
+              <span class="st-pill st-pill-teacher">已有教师精答</span>
+              <span class="st-pill st-pill-line">#教学实习</span>
+            </div>
+            <h4>${esc(sampleTitle)}</h4>
+            <p>${esc(cut(sampleBody, 76))}</p>
+            <div class="st-meta"><span class="st-ava">苏</span>苏晓 · 华东师范大学<span class="st-sep">·</span>18 分钟前<span class="st-sep">·</span>36 次浏览</div>
+          </div>
+
+          <div class="st-ai">
+            <div class="st-ai-head"><span class="st-ai-dot">AI</span><b>AI 初答</b><span class="st-conf"><i style="width:18%"></i></span><em>置信度 18%</em></div>
+            <p><b>速答：</b>把目标从「讲得完美」换成「讲清一个点」，紧张会明显下降。</p>
+            <p><b>一线教师是这么做的：</b>知识库里还没有这一条经验，我只能给通用框架——这恰好是需要真人补上的地方。</p>
+          </div>
+
+          <div class="st-ans">
+            <div class="st-ans-head">
+              <span class="st-ava st-ava-t">林</span>
+              <div><b>林晚照</b><em>高级教师 · 杭州市第二中学</em></div>
+              <span class="st-pill st-pill-teacher">一线教师</span>
+            </div>
+            <p>我第一年也抖。三个办法：把开场三十秒背到不用想；提前站到讲台把场地「踩熟」；允许自己停三秒喝口水——学生看不出来。</p>
+            <div class="st-ans-foot"><span class="st-pill st-pill-ok">AI 已学习这条经验</span><span class="st-mini">该题置信度 18% → 61%</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="landing-stats">
+    <div><b>${s.questions || 0}</b><span>个公开问题</span></div>
+    <div><b>${s.teacherAnswers || 0}</b><span>条教师回答</span></div>
+    <div><b>${s.knowledge || 0}</b><span>条经验入库</span></div>
+    <div><b>${s.reused || 0}</b><span>次被 AI 复用</span></div>
+  </section>
+
+  <section class="land-sec">
+    <div class="sec-head">
+      <h2>三个入口，一条闭环</h2>
+      <p>按身份进去，做该做的事。看不惯流程？广场里全都能读。</p>
+    </div>
+    <div class="entry-grid">
+      <a class="entry-card" href="#/student">
+        <span class="entry-idx">01 / 学生提问</span>
+        <h3>写下你卡住的那一刻</h3>
+        <p>学段、班级、你已经试过什么、结果怎样。提交后 AI 立刻给初答，一线教师随后补上具体做法，你可以采纳其中一条。</p>
+        <ul><li>需要学生账号</li><li>边写边看 AI 试答</li><li>回答可采纳</li></ul>
+        <span class="entry-go">进入提问 →</span>
+      </a>
+      <a class="entry-card entry-card-dark" href="#/teacher">
+        <span class="entry-idx">02 / 教师回答</span>
+        <h3>把经验留给下一个人</h3>
+        <p>工作台优先排 AI 答不准、还没人回答的问题。你写下的每一条都会被切分入库，被下一个相似的问题直接引用。</p>
+        <ul><li>需要教师账号</li><li>按置信度排序</li><li>回答即时入库</li></ul>
+        <span class="entry-go">进入回答 →</span>
+      </a>
+      <a class="entry-card" href="#/square">
+        <span class="entry-idx">03 / 问答广场</span>
+        <h3>看别人怎么问、怎么答</h3>
+        <p>全站的提问与回答都摆在这里：AI 初答、教师精答、置信度的变化过程。按学科筛、按状态筛，也能直接搜。</p>
+        <ul><li>无需登录</li><li>全部公开</li><li>可按学科筛选</li></ul>
+        <span class="entry-go">随便逛逛 →</span>
+      </a>
+    </div>
+  </section>
+
+  <section class="land-sec">
+    <div class="land-alt">
+      <div class="sec-head">
+        <h2>它怎么学</h2>
+        <p>不是重新训练一个模型，而是把教师的经验变成可检索、可追溯的依据。</p>
+      </div>
+      <div class="loop-row">
+        <div class="ls"><span class="ls-n">1</span><b>师范生提问</b><p>真实场景 + 已试过的做法，问题越具体，回答越有用。</p></div>
+        <div class="ls"><span class="ls-n">2</span><b>AI 立刻初答</b><p>检索全站教师经验，整合出一条能马上用的回答。</p></div>
+        <div class="ls"><span class="ls-n">3</span><b>教师精答</b><p>一线教师补充、纠正，给出自己踩过的坑。</p></div>
+        <div class="ls"><span class="ls-n">4</span><b>经验入库</b><p>按学科、标签切分索引，标注作者与来源问题。</p></div>
+        <div class="ls"><span class="ls-n">5</span><b>下次更准</b><p>相似问题直接命中经验，AI 引用「某位老师是这么做的」。</p></div>
+      </div>
+      <p class="loop-note">每条回答都能看到依据；经验不足时，AI 会老实说置信度低，把问题交给教师。 <a href="#/about">看完整机制 →</a></p>
+    </div>
+  </section>
+
+  <section class="land-sec">
+    <div class="sec-head">
+      <h2>实际长这样</h2>
+      <p>下面三个画面来自站内真实流程：AI 先答 → 教师精答 → 经验被复用。</p>
+    </div>
+    <div class="shot-grid">
+      <figure class="shot">
+        <div class="shot-bar"><i></i><i></i><i></i><span>AI 初答 · 置信度 18%</span></div>
+        <div class="shot-body">
+          <div class="shot-ai">
+            <div class="shot-ai-head"><span>AI</span><b>AI 初答</b><i class="shot-conf"><u style="width:18%"></u></i><em>18%</em></div>
+            <p><b>速答：</b>先把「讲完」换成「讲清一个点」，给自己留出停顿。</p>
+            <p>知识库暂时没有同类经验。下面是通用拆解框架，等一线教师补上具体做法。</p>
+            <div class="shot-src">📎 暂无教师经验可引用</div>
+          </div>
+        </div>
+        <figcaption><b>① 提问后 3 秒</b>AI 不装懂：给出低置信度，并把问题推进教师队列。</figcaption>
+      </figure>
+
+      <figure class="shot">
+        <div class="shot-bar"><i></i><i></i><i></i><span>一线教师回答</span></div>
+        <div class="shot-body">
+          <div class="shot-ans">
+            <div class="shot-ans-head"><span class="shot-ava">林</span><div><b>林晚照</b><em>高级教师 · 杭州市第二中学</em></div></div>
+            <p>我第一年也抖。三个办法：把开场三十秒背到不用想；提前站到讲台把场地「踩熟」；允许自己停三秒喝口水。</p>
+            <div class="shot-tags"><span class="shot-pill ok">提问者采纳</span><span class="shot-pill tea">一线教师</span></div>
+          </div>
+        </div>
+        <figcaption><b>② 教师精答</b>具体到动作和顺序，不是「放松心态」这类空话。</figcaption>
+      </figure>
+
+      <figure class="shot">
+        <div class="shot-bar"><i></i><i></i><i></i><span>同类问题被复用</span></div>
+        <div class="shot-body">
+          <div class="shot-ai">
+            <div class="shot-ai-head"><span>AI</span><b>AI 初答</b><i class="shot-conf"><u style="width:61%"></u></i><em>61%</em></div>
+            <p><b>一线教师是这么做的：</b>把开场三十秒背到不用想，提前踩场，允许自己停三秒。</p>
+            <p>—— 林晚照 · 杭州市第二中学</p>
+            <div class="shot-src">📎 引用《第一次上台讲课，紧张到声音发抖》</div>
+          </div>
+        </div>
+        <figcaption><b>③ 下一个相似问题</b>AI 直接引用这条经验，并标出是谁说的。</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="land-sec">
+    <div class="sec-head row">
+      <div>
+        <h2>AI 知识库</h2>
+        <p>教师的每一条回答，都会成为一条可被检索的经验。</p>
+      </div>
+      <a class="btn btn-line btn-sm" href="#/knowledge">查看全部 ${s.knowledge || 0} 条 →</a>
+    </div>
+    ${
+      topKb.length
+        ? `<div class="kb-grid">${topKb
+            .map(
+              (k) => `<a class="kb-card" href="#/q/${k.questionId}">
+                <div class="kb-card-top">${subjectPill(k.subject)}<span class="pill pill-ai">被复用 ${k.uses || 0} 次</span></div>
+                <h3>《${esc(k.title)}》</h3>
+                <p>${esc(cut(k.body, 88))}</p>
+                <span class="kb-card-meta">✍️ ${esc(k.teacherName)}${k.school ? ` · ${esc(k.school)}` : ''}</span>
+              </a>`
+            )
+            .join('')}</div>`
+        : `<div class="card empty"><strong>知识库还是空的</strong>等第一条教师回答，它就会出现。</div>`
+    }
+  </section>
+
+  <section class="land-cta">
+    <h2>你的第一个问题，就是知识库的第一条种子</h2>
+    <p>不用等平台攒够经验。现在问，AI 现在就答；教师答完，下一个问的人就更快拿到答案。</p>
+    <div class="row" style="justify-content:center;gap:10px;flex-wrap:wrap">
+      <a class="btn btn-dark btn-xl" href="#/student">学生提问<span class="arw">→</span></a>
+      <a class="btn btn-line btn-xl" href="#/teacher">教师回答</a>
+    </div>
+  </section>`;
+}
+
+/* ------------------------------ 问答广场 ------------------------------ */
+async function viewSquare() {
   const qs = new URLSearchParams({ subject: state.filters.subject, sort: state.filters.sort });
   if (state.filters.q) qs.set('q', state.filters.q);
   if (state.filters.status !== 'all') qs.set('status', state.filters.status);
@@ -211,41 +431,19 @@ async function viewHome() {
       </a>`
         )
         .join('')
-    : `<div class="empty"><strong>没有匹配的问题</strong>换个筛选条件，或者成为第一个提问的人。</div>`;
+    : `<div class="empty"><strong>没有匹配的问题</strong>换个筛选条件，或者去提第一个问题。</div>`;
 
   return `
-  <section class="hero">
-    <div class="hero-main">
-      <span class="pill pill-teacher" style="margin-bottom:14px">师范生 × 一线教师 · 共建知识</span>
-      <h1>问一个真实的问题，<br/><em>让经验先跑起来</em></h1>
-      <p class="lede">师范生提问后，AI 会先用平台沉淀的教师经验立刻给出初答，不让你卡在原地；一线教师随后写下自己的做法，这些做法又会被 AI 学走——下一个相似的问题，第一次回答就更准。</p>
-      <div class="hero-actions">
-        <a class="btn" href="#/ask">去提问 · AI 立即作答</a>
-        <a class="btn btn-ghost" href="#/workbench">我是教师，去回答问题</a>
-      </div>
-      <div class="hero-stats">
-        <div><b>${s.questions}</b><span>个公开问题</span></div>
-        <div><b>${s.knowledge}</b><span>条教师经验入库</span></div>
-        <div><b>${s.teachers}</b><span>位一线教师</span></div>
-        <div><b>${s.coverRate}%</b><span>问题被 AI 覆盖</span></div>
-      </div>
+  <div class="page-head">
+    <div>
+      <h2>问答广场</h2>
+      <p>所有人的提问与回答，包括 AI 的初答和教师的精答。不用登录就能读。</p>
     </div>
-    <aside class="loop-card">
-      <h3>♻️ AI 学习闭环</h3>
-      <div class="loop">
-        <div class="loop-step"><div class="loop-dot">1</div><div class="loop-body"><strong>师范生提问</strong><span>真实的课堂困惑，带上学科与场景</span></div></div>
-        <div class="loop-line"></div>
-        <div class="loop-step"><div class="loop-dot">2</div><div class="loop-body"><strong>AI 立刻初答</strong><span>检索已有教师经验，3 秒内给出可执行建议</span></div></div>
-        <div class="loop-line"></div>
-        <div class="loop-step"><div class="loop-dot">3</div><div class="loop-body"><strong>教师精答</strong><span>一线教师补充、纠正、给具体做法</span></div></div>
-        <div class="loop-line"></div>
-        <div class="loop-step"><div class="loop-dot">4</div><div class="loop-body"><strong>沉淀进知识库</strong><span>回答被切分、索引、标注来源</span></div></div>
-        <div class="loop-line"></div>
-        <div class="loop-step"><div class="loop-dot">5</div><div class="loop-body"><strong>下次答得更准</strong><span>同类问题直接命中教师经验</span></div></div>
-      </div>
-      <div class="loop-loop">↺ 每多一条教师回答，AI 的起点就高一点 · 已复用经验 ${s.reused} 次</div>
-    </aside>
-  </section>
+    <div class="row" style="gap:8px">
+      <a class="btn btn-ghost btn-sm" href="#/student">我要提问</a>
+      <a class="btn btn-sm" href="#/teacher">我是教师</a>
+    </div>
+  </div>
 
   <div class="grid-2">
     <div>
@@ -287,7 +485,7 @@ async function viewHome() {
                 .sort((a, b) => b[1] - a[1])
                 .map(
                   ([k, v]) => `<div class="row between" style="font-size:12.5px;padding:5px 0">
-                    <span>${subjectPill(k.replace('班主任', '班主任'))}</span>
+                    <span>${subjectPill(k)}</span>
                     <b style="font-weight:600;color:var(--ink-2)">${v} 条</b></div>`
                 )
                 .join('')
@@ -300,6 +498,42 @@ async function viewHome() {
         <p class="small muted" style="line-height:1.7">${esc(s.provider)}<br/>平均初答置信度 ${s.avgConfidence}%</p>
       </div>
     </aside>
+  </div>`;
+}
+
+/* ------------------------------ 身份门禁 ------------------------------ */
+function roleGate(role, label) {
+  if (state.me && state.me.role === role) return '';
+  const isOther = Boolean(state.me);
+  const roleText = role === 'teacher' ? '一线教师' : '师范生';
+  const otherHref = role === 'teacher' ? '#/student' : '#/teacher';
+  const otherLabel = role === 'teacher' ? '学生提问' : '教师回答';
+  const desc =
+    role === 'teacher'
+      ? '这里只对一线教师开放：工作台优先排 AI 答不准、还没有人回答的问题，你写下的做法会被 AI 学走。'
+      : '这里只对师范生账号开放：写下问题，AI 立刻给初答，教师随后补上具体做法，你可以采纳其中一条。';
+  return `
+  <div class="gate">
+    <div class="gate-card">
+      <span class="gate-tag">${esc(label)} · 仅限${roleText}</span>
+      <h2>${isOther ? '这个区域需要换一个身份' : `请先用${roleText}账号登录`}</h2>
+      <p>${desc}</p>
+      ${
+        isOther
+          ? `<p class="muted small" style="margin-top:8px">你当前登录的是「${state.me.role === 'teacher' ? '一线教师' : '师范生'}」账号（${esc(state.me.name)}）。</p>`
+          : ''
+      }
+      <div class="row">
+        ${
+          isOther
+            ? `<a class="btn" href="${otherHref}">去${otherLabel}</a><button class="btn btn-ghost" data-act="logout">切换账号</button>`
+            : role === 'teacher'
+              ? `<button class="btn" data-act="login">登录</button><button class="btn btn-ghost" data-act="register-teacher">注册教师账号</button>`
+              : `<button class="btn" data-act="login">登录</button><button class="btn btn-ghost" data-act="register">注册学生账号</button>`
+        }
+      </div>
+      <p class="gate-foot">不想登录也行：<a href="#/square">问答广场</a> 和 <a href="#/knowledge">AI 知识库</a> 都能随便看。</p>
+    </div>
   </div>`;
 }
 
@@ -463,7 +697,50 @@ async function viewQuestion(id) {
 }
 
 /* ------------------------------ 提问页 ------------------------------ */
-async function viewAsk() {
+async function viewStudent() {
+  const gate = roleGate('student', '学生提问');
+  if (gate) return gate;
+  const me = await api('/api/me').catch(() => ({ questions: [] }));
+  const form = await askFormView();
+  return `
+  <div class="page-head">
+    <div>
+      <h2>学生提问</h2>
+      <p>写清场景，AI 立即作答；教师看到后会补上自己的做法。问题和回答都会公开。</p>
+    </div>
+    <div class="row" style="gap:8px">
+      <a class="btn btn-ghost btn-sm" href="#/square">去广场看看</a>
+    </div>
+  </div>` + form + studentMine(me);
+}
+
+function studentMine(me) {
+  const qs = me.questions || [];
+  return `
+  <div class="page-head" style="margin-top:34px;margin-bottom:12px">
+    <div>
+      <h2 style="font-size:17px">我的提问</h2>
+      <p>${qs.length ? '点进去看 AI 初答和教师精答，可以采纳其中一条。' : '还没有提过问题。'}</p>
+    </div>
+  </div>
+  <div class="card qlist">
+    ${
+      qs.length
+        ? qs
+            .map(
+              (q) => `<a class="qitem" href="#/q/${q.id}">
+                <div class="qitem-top">${subjectPill(q.subject)}${q.teacherAnswered ? '<span class="pill pill-teacher">已获精答</span>' : '<span class="pill pill-wait">等待回答</span>'}${q.accepted ? '<span class="pill pill-ok">已采纳</span>' : ''}</div>
+                <h3 style="font-size:15px">${esc(q.title)}</h3>
+                <div class="qitem-meta"><span>${timeAgo(q.createdAt)}</span><i class="dot"></i><span>${q.answerCount} 条教师回答</span><i class="dot"></i><span>${q.views} 次浏览</span></div>
+              </a>`
+            )
+            .join('')
+        : '<div class="empty"><strong>还没有提问</strong>上面写一个，AI 会马上回答你。</div>'
+    }
+  </div>`;
+}
+
+async function askFormView() {
   const d = state.askDraft || {};
   const notice = state.me
     ? `<span class="muted small">提交后 AI 会立即作答，问题与回答对所有人公开</span>`
@@ -597,7 +874,7 @@ function bindAsk() {
 /** 登录成功后，如果刚才是"写完问题点了发布"，自动把草稿发出去 */
 function resumeAskDraft() {
   const d = state.askDraft;
-  if (!d || !location.hash.startsWith('#/ask')) return;
+  if (!d || !location.hash.startsWith('#/student')) return;
   if (String(d.title || '').trim().length < 6 || String(d.body || '').trim().length < 10) return;
   const btn = $('#submitAsk');
   if (btn) btn.click();
@@ -605,6 +882,8 @@ function resumeAskDraft() {
 
 /* ------------------------------ 教师工作台 ------------------------------ */
 async function viewWorkbench() {
+  const gate = roleGate('teacher', '教师回答');
+  if (gate) return gate;
   if (!state.me) {
     return `<div class="card empty" style="padding:60px 20px">
       <strong>工作台需要登录</strong>
@@ -663,7 +942,7 @@ async function viewWorkbench() {
 
   const tab = state.wb.tab;
   return `
-  <div class="section-title"><h2>${isTeacher ? '教师工作台' : '我的工作台'}</h2><span class="count">${isTeacher ? '把 AI 答不准的地方补上，它就学会了' : '看看你的问题被回答得怎么样'}</span></div>
+  <div class="section-title"><h2>${isTeacher ? '教师回答' : '我的工作台'}</h2><span class="count">${isTeacher ? '把 AI 答不准的地方补上，它就学会了' : '看看你的问题被回答得怎么样'}</span></div>
   <div class="stat-grid" style="margin-bottom:18px">
     <div class="stat-cell"><b>${isTeacher ? todo.length : me.questions.length}</b><span>${isTeacher ? '待你回答' : '我的提问'}</span></div>
     <div class="stat-cell"><b>${isTeacher ? lowConf.length : me.questions.filter((q) => q.teacherAnswered).length}</b><span>${isTeacher ? 'AI 低置信度' : '已获教师精答'}</span></div>
@@ -842,7 +1121,7 @@ async function viewMe() {
 }
 
 /* ------------------------------ 登录 / 注册 ------------------------------ */
-function openAuth(mode = 'login') {
+function openAuth(mode = 'login', presetRole = '') {
   const mask = $('#modal');
   const box = $('.modal', mask);
   const subjects = state.subjects.length ? state.subjects : ['语文', '数学', '英语', '通识'];
@@ -860,8 +1139,8 @@ function openAuth(mode = 'login') {
         mode === 'register'
           ? `<div class="field"><label>我是</label>
               <div class="role-pick">
-                <input type="radio" name="role" id="roleStudent" value="student" checked /><label for="roleStudent"><b>师范生</b>来提问、看经验</label>
-                <input type="radio" name="role" id="roleTeacher" value="teacher" /><label for="roleTeacher"><b>一线教师</b>来回答、带新人</label>
+                <input type="radio" name="role" id="roleStudent" value="student" ${presetRole === 'teacher' ? '' : 'checked'} /><label for="roleStudent"><b>师范生</b>来提问、看经验</label>
+                <input type="radio" name="role" id="roleTeacher" value="teacher" ${presetRole === 'teacher' ? 'checked' : ''} /><label for="roleTeacher"><b>一线教师</b>来回答、带新人</label>
               </div>
             </div>
             <div class="form-row">
@@ -938,6 +1217,12 @@ async function route() {
   const parts = hash.replace(/^#\/?/, '').split('/');
   const app = $('#app');
 
+  // 旧地址兼容：/ask → /student，/workbench → /teacher
+  if (parts[0] === 'ask' || parts[0] === 'workbench') {
+    location.replace(`#/${parts[0] === 'ask' ? 'student' : 'teacher'}`);
+    return;
+  }
+
   // 重渲染会让输入框失焦——记住焦点与光标位置，渲染完放回去
   const act = document.activeElement;
   const focusId = act && act.id && /^(searchInput|kbSearch)$/.test(act.id) ? act.id : '';
@@ -969,13 +1254,14 @@ async function route() {
     let html = '';
     if (parts[0] === '' || parts[0] === 'home') html = await viewHome();
     else if (parts[0] === 'q') html = await viewQuestion(parts[1]);
-    else if (parts[0] === 'ask') {
-      html = await viewAsk();
+    else if (parts[0] === 'student' || parts[0] === 'ask') {
+      html = await viewStudent();
       app.innerHTML = html;
       bindAsk();
       afterRender();
       return;
-    } else if (parts[0] === 'workbench') html = await viewWorkbench();
+    } else if (parts[0] === 'square') html = await viewSquare();
+    else if (parts[0] === 'teacher' || parts[0] === 'workbench') html = await viewWorkbench();
     else if (parts[0] === 'knowledge') html = await viewKnowledge();
     else if (parts[0] === 'me') html = await viewMe();
     else if (parts[0] === 'about') html = viewAbout();
@@ -996,6 +1282,7 @@ document.addEventListener('click', async (e) => {
 
   if (act === 'login') return openAuth('login');
   if (act === 'register') return openAuth('register');
+  if (act === 'register-teacher') return openAuth('register', 'teacher');
   if (act === 'authtab') {
     openAuth(el.dataset.v);
     return;
