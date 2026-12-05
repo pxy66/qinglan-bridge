@@ -130,13 +130,24 @@ qinglan-bridge/
 ├── server.js           HTTP 服务 + REST 接口（零依赖）
 ├── lib/ai.js           切词、索引、相似检索、答案合成、大模型接入
 ├── lib/store.js        数据读写、知识沉淀、视图组装、统计
+├── lib/remote.js       可选：数据同步到 Supabase，云主机重启不丢
 ├── lib/seed.js         示例问题与教师回答
 ├── lib/selftest.js     端到端自测：提问→AI 初答→教师答→AI 学习→相似问题复用
-├── lib/tests/          浏览器交互回归（需先开 Chrome 调试端口，见文末）
+├── lib/tests/          浏览器交互回归 + 云端启动自检（deploy-check.js）
+├── render.yaml         Render Blueprint，一键部署
+├── Dockerfile          通用镜像（Fly / Koyeb / 自建服务器）
+├── fly.toml            Fly.io 配置（带持久卷）
+├── DEPLOY.md           公网部署详细步骤
 ├── public/index.html
 ├── public/styles.css
 ├── public/app.js       前端路由与页面（原生 JS）
 └── data/db.json        运行时生成
+```
+
+部署形态自检（不需要浏览器，会自动起停服务并模拟云端重启）：
+
+```bash
+node lib/tests/deploy-check.js
 ```
 
 跑一遍自测（服务需先启动）：
