@@ -1,0 +1,76 @@
+const { execFileSync } = require('child_process');
+
+const PROXY = 'http://127.0.0.1:7897';
+const BASE = 'https://qinglan-bridge.onrender.com';
+
+function req(path, { method = 'GET', body, token } = {}) {
+  const args = ['-s', '-m', '45', '-x', PROXY, '-o', '-', '-w', '\n__STATUS__%{http_code}', '-X', method, BASE + path];
+  if (token) args.push('-H', 'Authorization: Bearer ' + token);
+  if (body) args.push('-H', 'Content-Type: application/json', '-d', JSON.stringify(body));
+  let out = '';
+  try {
+    out = execFileSync('curl', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+  } catch (e) {
+    return { status: 0, text: '', json: null };
+  }
+  const i = out.lastIndexOf('__STATUS__');
+  const status = Number(out.slice(i + 10).trim());
+  const text = out.slice(0, i).trim();
+  let json = null;
+  try { json = JSON.parse(text); } catch {}
+  return { status, text, json };
+}
+
+const checks = [];
+function check(name, ok, detail = '') { checks.push({ name, ok, detail }); }
+
+(async () => {
+  const home = req('/');
+  const asset = (home.text.match(/app\.js\?v=([0-9a-z]+)/) || [])[1];
+  check('首页 200', home.status === 200, `status=${home.status}`);
+  check('前端资源版本 20251205b', asset === '20251205b', `asset=${asset}`);
+  check('首页含三个入口', ['学生提问', '教师回答', '问答广场'].every(k => home.text.includes(k)));
+
+  const js = req('/app.js');
+  check('app.js 可加载', js.status === 200 && js.text.length > 10000, `bytes=${js.text.length}`);
+  const css = req('/styles.css');
+  check('styles.css 可加载', css.status === 200 && css.text.length > 5000, `bytes=${css.text.length}`);
+  check('JS 内含新路由', js.text.includes('#/student') && js.text.includes('#/teacher'), '');
+  check('JS 内不含旧首页函数 viewHowHeLearns', !js.text.includes('viewHowHeLearns'));
+
+  const health = req('/api/health');
+  check('健康检查', health.status === 200 && health.json && health.json.ok === true, health.json ? `storage=${health.json.storage}` : '');
+
+  const boot = req('/api/bootstrap');
+  check('bootstrap 正常', boot.status === 200 && boot.json && boot.json.site && boot.json.site.name === '青蓝桥', boot.json ? `stats=${JSON.stringify(boot.json.stats)}` : '');
+
+  const qs = req('/api/questions');
+  const count = Array.isArray(qs.json) ? qs.json.length : (qs.json && (qs.json.items || qs.json.questions) ? (qs.json.items || qs.json.questions).length : 0);
+  check('问答广场数据可读', qs.status === 200 && count > 0, `count=${count}`);
+
+  const me401 = req('/api/me');
+  check('未登录访问 /api/me 返回 401', me401.status === 401, `status=${me401.status}`);
+
+  const login = req('/api/login', { method: 'POST', body: { name: '林晚照', password: '123456' } });
+  const token = login.json && login.json.token;
+  check('教师账号可登录', login.status === 200 && !!token, `status=${login.status}`);
+
+  if (token) {
+    const me = req('/api/me', { token });
+    check('教师身份为 teacher', me.status === 200 && me.json && me.json.user && me.json.user.role === 'teacher', me.json && me.json.user ? `role=${me.json.user.role}` : '');
+
+    const stu = req('/api/login', { method: 'POST', body: { name: '苏晓', password: '123456' } });
+    const stuToken = stu.json && stu.json.token;
+    const stuMe = stuToken ? req('/api/me', { token: stuToken }) : { json: null };
+    check('学生身份为 student', !!(stuMe.json && stuMe.json.user && stuMe.json.user.role === 'student'), stuMe.json && stuMe.json.user ? `role=${stuMe.json.user.role}` : '');
+  }
+
+  const kn = req('/api/knowledge');
+  const knCount = Array.isArray(kn.json) ? kn.json.length : (kn.json && (kn.json.items || kn.json.knowledge) ? (kn.json.items || kn.json.knowledge).length : 0);
+  check('AI 知识库可读', kn.status === 200 && knCount > 0, `entries=${knCount}`);
+
+  const failed = checks.filter(c => !c.ok);
+  for (const c of checks) console.log(`${c.ok ? 'PASS' : 'FAIL'}  ${c.name}${c.detail ? '  (' + c.detail + ')' : ''}`);
+  console.log(`\n${checks.length - failed.length}/${checks.length} passed`);
+  process.exit(failed.length ? 1 : 0);
+})();
