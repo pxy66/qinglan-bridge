@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>青蓝桥 · 师范生与一线教师的问答平台</title>
+<meta name="description" content="师范生提问，AI 立刻答，一线教师随后精答；教师的回答被 AI 学习，下一次同类问题直接得到更准的答案。" />
+<link rel="stylesheet" href="/styles.css?v=20251205a" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%232f5be0'/><text x='50' y='68' font-size='56' text-anchor='middle' fill='white' font-family='sans-serif'>青</text></svg>" />
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#/">
+      <span class="brand-mark">青</span>
+      <span class="brand-text">
+        <strong>青蓝桥</strong>
+        <em>师范生 × 一线教师</em>
+      </span>
+    </a>
+    <nav class="nav" id="nav">
+      <a href="#/" data-nav="home">问答广场</a>
+      <a href="#/workbench" data-nav="workbench">教师工作台</a>
+      <a href="#/knowledge" data-nav="knowledge">AI 知识库</a>
+      <a href="#/about" data-nav="about">它怎么学</a>
+    </nav>
+    <div class="topbar-right" id="topbarRight"></div>
+  </header>
+
+  <main id="app" class="app"></main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <div>
+        <strong>青蓝桥</strong>
+        <span>青，取之于蓝，而青于蓝。</span>
+      </div>
+      <div class="footer-links">
+        <a href="#/about">AI 学习机制</a>
+        <a href="#/knowledge">知识库</a>
+        <span class="muted">所有问答公开可读，无需登录</span>
+      </div>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast"></div>
+  <div id="modal" class="modal-mask" hidden>
+    <div class="modal" role="dialog" aria-modal="true"></div>
+  </div>
+
+  <script src="/app.js?v=20251205a"></script>
+</body>
+</html>

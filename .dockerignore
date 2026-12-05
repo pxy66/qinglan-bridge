@@ -1,0 +1,10 @@
+node_modules
+data/db.json
+data/db.json.*.tmp
+data/config.json
+.git
+.gitignore
+*.log
+start-public.cmd
+start.cmd
+lib/tests

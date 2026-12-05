@@ -1,0 +1,32 @@
+# Render Blueprint —— 在 https://render.com 选 "New +" → "Blueprint" 指向本仓库即可
+# 注意：free 套餐的磁盘是临时的，重启会清空；要长期保存数据请看 DEPLOY.md 的「数据持久化」
+services:
+  - type: web
+    name: qinglan-bridge
+    runtime: node
+    plan: free
+    region: singapore
+    buildCommand: npm install --no-audit --no-fund
+    startCommand: node server.js
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: "22.11.0"
+      - key: NODE_ENV
+        value: production
+      # 挂了付费磁盘后再打开这两行（Render 免费套餐不支持磁盘）
+      # - key: DATA_DIR
+      #   value: /var/data
+      # 可选：接大模型（DeepSeek / 通义 / 智谱等 OpenAI 兼容接口）
+      # - key: AI_API_KEY
+      #   sync: false
+      # - key: AI_BASE_URL
+      #   value: https://api.deepseek.com/v1
+      # - key: AI_MODEL
+      #   value: deepseek-chat
+      # 可选：数据持久化到 Supabase，重启也不丢
+      # - key: SUPABASE_URL
+      #   sync: false
+      # - key: SUPABASE_KEY
+      #   sync: false

@@ -1,0 +1,13 @@
+{
+  "name": "qinglan-bridge",
+  "version": "1.0.0",
+  "private": true,
+  "description": "青蓝桥 · 师范生与一线教师问答平台：AI 先答、教师精答、经验沉淀、越用越准",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
