@@ -170,224 +170,501 @@ function renderTopbar() {
   $$('.nav a').forEach((a) => a.classList.toggle('active', a.dataset.nav === (active === '' ? 'home' : active)));
 }
 
-/* ------------------------------ 首页（落地页） ------------------------------ */
+/* ------------------------------ 首页（暗色落地页） ------------------------------ */
 function cut(s, n) {
   const t = String(s || '').replace(/\s+/g, ' ').trim();
   return t.length > n ? `${t.slice(0, n)}…` : t;
 }
 
+/* 首页轮播用的三组问答：与知识库里的示例经验保持同一套说法 */
+const HOME_QA = [
+  {
+    tag: '语文 · 教学实习',
+    q: '第一次上台讲课，声音发抖，怎么才能稳一点？',
+    ai: '知识库里还没有同类经验，只能给一个通用思路：把前五分钟拆成不用临场想的固定动作，音量比平时放大一档。发抖在低音量下最明显。',
+    conf: 22,
+    a: '我第一年也抖。提前十分钟到教室，站到讲台上把课件翻一遍，让身体先熟悉那个位置；开场三分钟写成固定动作——点名、报课题、写板书标题。声音抖的时候不要压，放大一档反而听不出来。',
+    by: '林晚照 · 杭州市第二中学',
+  },
+  {
+    tag: '数学 · 课堂导入',
+    q: '一节 45 分钟的数学新课，导入怎么设计才不像"老师编的"？',
+    ai: '可以从学生作业里的错题挑一道，把它改成一个暂时算不出来的问题。真实错误比虚构情境更有力量，但要注意控制在 3 分钟以内。',
+    conf: 64,
+    a: '我一般不用情境故事，直接从错题里挑一道。讲无理数那次，先让学生量正方形对角线，量出来的数和算出来的对不上，缺口就有了。导入超过五分钟就会挤掉练习，这条我吃过亏。',
+    by: '陈立 · 南京市第九中学',
+  },
+  {
+    tag: '通识 · 课堂应变',
+    q: '学生突然问了一个我不会的问题，当场怎么接？',
+    ai: '被问住的时候，把问题变成一个具体的承诺，比勉强解释更稳妥。可以说明需要查证，约好下节课开头回答。',
+    conf: 58,
+    a: '我常说的一句是："这个问题问得好，我需要查一下准确的说法，下节课开头用三分钟回答你。"然后一定记得回答。我有一次忘了，那个学生记了半个学期。',
+    by: '王砚青 · 成都市第七中学',
+  },
+];
+
+function homeKbCard(k) {
+  return `<a class="hm-kb" href="#/q/${k.questionId}">
+    <div class="hm-kb-top">
+      <span class="hm-kb-sub">${esc(k.subject || '通识')}</span>
+      <span class="hm-kb-use">被引用 ${Number(k.uses || 0)} 次</span>
+    </div>
+    <h4>${esc(cut(k.title, 26))}</h4>
+    <p>${esc(cut(k.body, 96))}</p>
+    <span class="hm-kb-by">${esc(k.teacherName || '一线教师')}${k.school ? ` · ${esc(k.school)}` : ''}</span>
+  </a>`;
+}
+
 async function viewHome() {
   const s = state.stats || {};
-  let latest = [];
   let topKb = [];
   try {
-    const [a, b] = await Promise.all([api('/api/questions?sort=latest'), api('/api/knowledge')]);
-    latest = (a.items || []).slice(0, 3);
+    const b = await api('/api/knowledge');
     topKb = (b.items || []).slice(0, 3);
   } catch (e) {}
 
-  // 舞台里固定用「上台紧张」这条示例，文字与配图一致；库里没这条时才退回静态文案
-  const pick = latest.find((q) => /紧张|发抖|上台/.test(q.title || ''));
-  const sampleTitle = pick ? pick.title : '第一次上台讲课，紧张到声音发抖，怎么破？';
-  const sampleSubject = pick ? pick.subject : '语文';
-  const sampleBody = pick ? pick.excerpt : '下周要去附中上第一节公开课，试讲时手抖、声音发飘，越提醒自己别紧张，抖得越厉害。';
-  const sampleId = pick ? pick.id : 'q_1001';
+  const subjects = ['语文', '数学', '英语', '物理', '化学', '生物', '历史', '地理', '政治', '班主任', '通识'];
+  const marquee = subjects.concat(['课堂导入', '作业设计', '单元教学', '磨课', '课例研究', '班级管理']);
+  const strip = marquee.map((m) => `<span>${m}</span><i>·</i>`).join('');
+
+  const qaSlides = HOME_QA.map(
+    (item, i) => `<article class="qa-slide${i === 0 ? ' on' : ''}" data-i="${i}">
+        <div class="qa-tag">${item.tag}</div>
+        <h4>${esc(item.q)}</h4>
+        <div class="qa-ai">
+          <div class="qa-ai-head"><span class="qa-badge">AI</span><b>初步回答</b><em>置信度 ${item.conf}%</em></div>
+          <p>${esc(item.ai)}</p>
+        </div>
+        <div class="qa-tea"><span class="qa-ava">师</span><div><b>${esc(item.by)}</b><p>${esc(item.a)}</p></div></div>
+      </article>`
+  ).join('');
 
   return `
-  <section class="landing-hero">
-    <div class="glow glow-a"></div>
-    <div class="glow glow-b"></div>
-    <p class="hero-eyebrow"><span class="dot-live"></span>师范生 × 一线教师 · 课堂经验共建</p>
-    <h1 class="hero-word">青蓝桥</h1>
-    <p class="hero-quote">青，取之于蓝，而青于蓝</p>
-    <p class="hero-sub">师范生把课堂里真实卡住的那一刻写下来，一线教师写下自己是怎么做的。<br class="br-lg"/>AI 先给初答，再把教师的经验学走——下一次相似的问题，第一个回答就已经更准。</p>
-    <div class="hero-cta">
-      <a class="btn btn-dark btn-xl" href="#/student">学生提问<span class="arw">→</span></a>
-      <a class="btn btn-line btn-xl" href="#/teacher">教师回答</a>
-    </div>
-    <p class="hero-alt">或者先逛逛 <a href="#/square">问答广场</a> —— 所有提问与回答公开可读，不用登录</p>
-  </section>
+  <div class="hm">
+    <section class="hm-hero">
+      <canvas id="heroAura" class="hm-aura" aria-hidden="true"></canvas>
+      <div class="hm-hero-glow"></div>
+      <div class="hm-hero-inner">
+        <div class="hm-hero-copy">
+          <p class="hm-eyebrow" data-reveal><i class="hm-live"></i>师范生 × 一线教师 · 课堂经验共建</p>
+          <h1 class="hm-title" data-reveal style="--d:.06s">青蓝桥</h1>
+          <p class="hm-serif" data-reveal style="--d:.1s">青，取之于蓝，而青于蓝</p>
+          <div class="hm-lead" data-reveal style="--d:.14s">
+            <p>实习的第一节课、备不完的教案、学生突然抛过来的一个问题——这些事大多没有标准答案，只有别人已经踩过的坑。</p>
+            <p>这里的做法很笨：师范生把卡住的那一刻写具体，AI 先给一版初步的回应，一线教师再补上自己当时是怎么处理的。教师写下的内容会被整理入库，下一个遇到相似情况的实习生，看到的回答会更贴近课堂一点。</p>
+          </div>
+          <div class="hm-cta" data-reveal style="--d:.18s">
+            <a class="hm-btn hm-btn-solid" href="#/student">写下我的问题<span>→</span></a>
+            <a class="hm-btn hm-btn-line" href="#/teacher">我去回答</a>
+          </div>
+          <p class="hm-alt" data-reveal style="--d:.22s">或者先翻翻 <a href="#/square">问答广场</a> —— 所有提问与回答公开可读，不用登录</p>
+        </div>
 
-  <section class="stage-wrap">
-    <div class="stage">
-      <div class="stage-top">
-        <span class="stage-dots"><i></i><i></i><i></i></span>
-        <span class="stage-url">青蓝桥 / 问答 #${esc(sampleId)}</span>
-        <span class="stage-tools">⌕　⤢</span>
-      </div>
-      <div class="stage-body">
-        <aside class="stage-side">
-          <div class="st-brand"><i>青</i>青蓝桥</div>
-          <div class="st-item">问答广场</div>
-          <div class="st-item">学生提问</div>
-          <div class="st-item">教师回答</div>
-          <div class="st-item">AI 知识库</div>
-          <div class="st-foot">${s.questions || 0} 个公开问题<br/>${s.knowledge || 0} 条经验已入库<br/>${s.reused || 0} 次被 AI 复用</div>
-        </aside>
-        <div class="stage-main">
-          <div class="st-q">
-            <div class="st-row">
-              <span class="st-pill">${esc(sampleSubject)}</span>
-              <span class="st-pill st-pill-teacher">已有教师精答</span>
-              <span class="st-pill st-pill-line">#教学实习</span>
+        <div class="hm-card-wrap" data-reveal style="--d:.12s">
+          <div id="storyCard" class="hm-story">
+            <div class="hm-story-glow"></div>
+            <div class="hm-story-top">
+              <span class="hm-story-pill">课堂片段</span>
+              <span class="hm-story-no">No. 006</span>
             </div>
-            <h4>${esc(sampleTitle)}</h4>
-            <p>${esc(cut(sampleBody, 76))}</p>
-            <div class="st-meta"><span class="st-ava">苏</span>苏晓 · 华东师范大学<span class="st-sep">·</span>18 分钟前<span class="st-sep">·</span>36 次浏览</div>
-          </div>
-
-          <div class="st-ai">
-            <div class="st-ai-head"><span class="st-ai-dot">AI</span><b>AI 初答</b><span class="st-conf"><i style="width:18%"></i></span><em>置信度 18%</em></div>
-            <p><b>速答：</b>把目标从「讲得完美」换成「讲清一个点」，紧张会明显下降。</p>
-            <p><b>一线教师是这么做的：</b>知识库里还没有这一条经验，我只能给通用框架——这恰好是需要真人补上的地方。</p>
-          </div>
-
-          <div class="st-ans">
-            <div class="st-ans-head">
-              <span class="st-ava st-ava-t">林</span>
-              <div><b>林晚照</b><em>高级教师 · 杭州市第二中学</em></div>
-              <span class="st-pill st-pill-teacher">一线教师</span>
+            <p class="hm-story-kicker">语文 · 教学实习</p>
+            <h3>第一次上台，声音发抖</h3>
+            <p class="hm-story-q">试讲的时候手抖、声音发飘，越提醒自己别紧张，抖得越厉害。</p>
+            <div class="hm-story-ai">
+              <div class="hm-story-ai-head"><span>AI</span><em>置信度 22%</em></div>
+              <p>知识库里没有同类经验。先给一版通用思路，具体做法等教师补。</p>
             </div>
-            <p>我第一年也抖。三个办法：把开场三十秒背到不用想；提前站到讲台把场地「踩熟」；允许自己停三秒喝口水——学生看不出来。</p>
-            <div class="st-ans-foot"><span class="st-pill st-pill-ok">AI 已学习这条经验</span><span class="st-mini">该题置信度 18% → 61%</span></div>
+            <div class="hm-story-ans">
+              <span class="hm-story-ava">林</span>
+              <div>
+                <b>林晚照</b><em>杭州市第二中学 · 教龄 12 年</em>
+                <p>"提前十分钟站到讲台上，把开场三分钟写成不用想的动作。"</p>
+              </div>
+            </div>
+            <div class="hm-story-foot">
+              <span class="hm-story-conf">22% → 64%</span>
+              <span>已被 3 个相似问题引用</span>
+            </div>
           </div>
         </div>
       </div>
-    </div>
-  </section>
 
-  <section class="landing-stats">
-    <div><b>${s.questions || 0}</b><span>个公开问题</span></div>
-    <div><b>${s.teacherAnswers || 0}</b><span>条教师回答</span></div>
-    <div><b>${s.knowledge || 0}</b><span>条经验入库</span></div>
-    <div><b>${s.reused || 0}</b><span>次被 AI 复用</span></div>
-  </section>
-
-  <section class="land-sec">
-    <div class="sec-head">
-      <h2>三个入口，一条闭环</h2>
-      <p>按身份进去，做该做的事。看不惯流程？广场里全都能读。</p>
-    </div>
-    <div class="entry-grid">
-      <a class="entry-card" href="#/student">
-        <span class="entry-idx">01 / 学生提问</span>
-        <h3>写下你卡住的那一刻</h3>
-        <p>学段、班级、你已经试过什么、结果怎样。提交后 AI 立刻给初答，一线教师随后补上具体做法，你可以采纳其中一条。</p>
-        <ul><li>需要学生账号</li><li>边写边看 AI 试答</li><li>回答可采纳</li></ul>
-        <span class="entry-go">进入提问 →</span>
-      </a>
-      <a class="entry-card entry-card-dark" href="#/teacher">
-        <span class="entry-idx">02 / 教师回答</span>
-        <h3>把经验留给下一个人</h3>
-        <p>工作台优先排 AI 答不准、还没人回答的问题。你写下的每一条都会被切分入库，被下一个相似的问题直接引用。</p>
-        <ul><li>需要教师账号</li><li>按置信度排序</li><li>回答即时入库</li></ul>
-        <span class="entry-go">进入回答 →</span>
-      </a>
-      <a class="entry-card" href="#/square">
-        <span class="entry-idx">03 / 问答广场</span>
-        <h3>看别人怎么问、怎么答</h3>
-        <p>全站的提问与回答都摆在这里：AI 初答、教师精答、置信度的变化过程。按学科筛、按状态筛，也能直接搜。</p>
-        <ul><li>无需登录</li><li>全部公开</li><li>可按学科筛选</li></ul>
-        <span class="entry-go">随便逛逛 →</span>
-      </a>
-    </div>
-  </section>
-
-  <section class="land-sec">
-    <div class="land-alt">
-      <div class="sec-head">
-        <h2>它怎么学</h2>
-        <p>不是重新训练一个模型，而是把教师的经验变成可检索、可追溯的依据。</p>
+      <div class="hm-marquee" id="marquee">
+        <div class="hm-marquee-track">${strip}${strip}</div>
       </div>
-      <div class="loop-row">
-        <div class="ls"><span class="ls-n">1</span><b>师范生提问</b><p>真实场景 + 已试过的做法，问题越具体，回答越有用。</p></div>
-        <div class="ls"><span class="ls-n">2</span><b>AI 立刻初答</b><p>检索全站教师经验，整合出一条能马上用的回答。</p></div>
-        <div class="ls"><span class="ls-n">3</span><b>教师精答</b><p>一线教师补充、纠正，给出自己踩过的坑。</p></div>
-        <div class="ls"><span class="ls-n">4</span><b>经验入库</b><p>按学科、标签切分索引，标注作者与来源问题。</p></div>
-        <div class="ls"><span class="ls-n">5</span><b>下次更准</b><p>相似问题直接命中经验，AI 引用「某位老师是这么做的」。</p></div>
+    </section>
+
+    <section class="hm-section hm-analytics" data-reveal>
+      <div class="hm-two">
+        <div class="hm-glass hm-panel">
+          <div class="hm-panel-head"><span>站里现在的样子</span><em>实时统计</em></div>
+          <div class="hm-panel-big">
+            <b data-count="${Number(s.questions || 0)}">0</b>
+            <span>个公开问题，<br/>背后是 ${Number(s.students || 0)} 位师范生、${Number(s.teachers || 0)} 位一线教师</span>
+          </div>
+          <div class="hm-bars">
+            <div class="hm-bar">
+              <div class="hm-bar-top"><span>已有教师精答</span><em>${Number(s.answeredQuestions || 0)} / ${Number(s.questions || 0)}</em></div>
+              <div class="hm-track"><i data-w="${Number(s.coverRate || 0)}" style="--c:#1DC47D"></i></div>
+            </div>
+            <div class="hm-bar">
+              <div class="hm-bar-top"><span>AI 初答平均置信度</span><em>${Number(s.avgConfidence || 0)}%</em></div>
+              <div class="hm-track"><i data-w="${Number(s.avgConfidence || 0)}" style="--c:#B48F17"></i></div>
+            </div>
+            <div class="hm-bar">
+              <div class="hm-bar-top"><span>经验被再次引用</span><em>${Number(s.reused || 0)} 次</em></div>
+              <div class="hm-track"><i data-w="${Math.min(100, Number(s.reused || 0) * 12)}" style="--c:#ffffff"></i></div>
+            </div>
+          </div>
+          <p class="hm-panel-note">数字不大。每一条后面是一个具体的班、一节具体的课。</p>
+        </div>
+
+        <div class="hm-copy">
+          <h2>先把问题写具体，<br/><span class="hm-serif-inline">回答才可能具体</span></h2>
+          <p>"我是师范生，怎么上课？"这样的问题，谁也答不了。把学段、进度、你已经试过的做法、学生的反应写进去，回答才有落点。</p>
+          <ul class="hm-list">
+            <li><b>提问</b>写清班级情况和你试过的办法，AI 立刻给一版初步回应。</li>
+            <li><b>回答</b>教师不必写完整方案，一个具体动作、一句当时说的话就够。</li>
+            <li><b>沉淀</b>教师写下的内容被切分入库，下一个相似问题可以直接引用。</li>
+          </ul>
+          <a class="hm-textlink" href="#/square">先看看别人都问了什么 →</a>
+        </div>
       </div>
-      <p class="loop-note">每条回答都能看到依据；经验不足时，AI 会老实说置信度低，把问题交给教师。 <a href="#/about">看完整机制 →</a></p>
-    </div>
-  </section>
+    </section>
 
-  <section class="land-sec">
-    <div class="sec-head">
-      <h2>实际长这样</h2>
-      <p>下面三个画面来自站内真实流程：AI 先答 → 教师精答 → 经验被复用。</p>
-    </div>
-    <div class="shot-grid">
-      <figure class="shot">
-        <div class="shot-bar"><i></i><i></i><i></i><span>AI 初答 · 置信度 18%</span></div>
-        <div class="shot-body">
-          <div class="shot-ai">
-            <div class="shot-ai-head"><span>AI</span><b>AI 初答</b><i class="shot-conf"><u style="width:18%"></u></i><em>18%</em></div>
-            <p><b>速答：</b>先把「讲完」换成「讲清一个点」，给自己留出停顿。</p>
-            <p>知识库暂时没有同类经验。下面是通用拆解框架，等一线教师补上具体做法。</p>
-            <div class="shot-src">📎 暂无教师经验可引用</div>
-          </div>
-        </div>
-        <figcaption><b>① 提问后 3 秒</b>AI 不装懂：给出低置信度，并把问题推进教师队列。</figcaption>
-      </figure>
-
-      <figure class="shot">
-        <div class="shot-bar"><i></i><i></i><i></i><span>一线教师回答</span></div>
-        <div class="shot-body">
-          <div class="shot-ans">
-            <div class="shot-ans-head"><span class="shot-ava">林</span><div><b>林晚照</b><em>高级教师 · 杭州市第二中学</em></div></div>
-            <p>我第一年也抖。三个办法：把开场三十秒背到不用想；提前站到讲台把场地「踩熟」；允许自己停三秒喝口水。</p>
-            <div class="shot-tags"><span class="shot-pill ok">提问者采纳</span><span class="shot-pill tea">一线教师</span></div>
-          </div>
-        </div>
-        <figcaption><b>② 教师精答</b>具体到动作和顺序，不是「放松心态」这类空话。</figcaption>
-      </figure>
-
-      <figure class="shot">
-        <div class="shot-bar"><i></i><i></i><i></i><span>同类问题被复用</span></div>
-        <div class="shot-body">
-          <div class="shot-ai">
-            <div class="shot-ai-head"><span>AI</span><b>AI 初答</b><i class="shot-conf"><u style="width:61%"></u></i><em>61%</em></div>
-            <p><b>一线教师是这么做的：</b>把开场三十秒背到不用想，提前踩场，允许自己停三秒。</p>
-            <p>—— 林晚照 · 杭州市第二中学</p>
-            <div class="shot-src">📎 引用《第一次上台讲课，紧张到声音发抖》</div>
-          </div>
-        </div>
-        <figcaption><b>③ 下一个相似问题</b>AI 直接引用这条经验，并标出是谁说的。</figcaption>
-      </figure>
-    </div>
-  </section>
-
-  <section class="land-sec">
-    <div class="sec-head row">
-      <div>
-        <h2>AI 知识库</h2>
-        <p>教师的每一条回答，都会成为一条可被检索的经验。</p>
+    <section class="hm-section hm-entries">
+      <div class="hm-sec-head" data-reveal>
+        <h2>三个入口，<span class="hm-serif-inline">一条闭环</span></h2>
+        <p>按身份进去，做该做的事。暂时不想登录，广场里的内容都能读。</p>
       </div>
-      <a class="btn btn-line btn-sm" href="#/knowledge">查看全部 ${s.knowledge || 0} 条 →</a>
-    </div>
-    ${
-      topKb.length
-        ? `<div class="kb-grid">${topKb
-            .map(
-              (k) => `<a class="kb-card" href="#/q/${k.questionId}">
-                <div class="kb-card-top">${subjectPill(k.subject)}<span class="pill pill-ai">被复用 ${k.uses || 0} 次</span></div>
-                <h3>《${esc(k.title)}》</h3>
-                <p>${esc(cut(k.body, 88))}</p>
-                <span class="kb-card-meta">✍️ ${esc(k.teacherName)}${k.school ? ` · ${esc(k.school)}` : ''}</span>
-              </a>`
-            )
-            .join('')}</div>`
-        : `<div class="card empty"><strong>知识库还是空的</strong>等第一条教师回答，它就会出现。</div>`
-    }
-  </section>
 
-  <section class="land-cta">
-    <h2>你的第一个问题，就是知识库的第一条种子</h2>
-    <p>不用等平台攒够经验。现在问，AI 现在就答；教师答完，下一个问的人就更快拿到答案。</p>
-    <div class="row" style="justify-content:center;gap:10px;flex-wrap:wrap">
-      <a class="btn btn-dark btn-xl" href="#/student">学生提问<span class="arw">→</span></a>
-      <a class="btn btn-line btn-xl" href="#/teacher">教师回答</a>
-    </div>
-  </section>`;
+      <div class="hm-entry-grid">
+        <article class="hm-entry" data-reveal style="--d:.04s">
+          <div class="hm-entry-top"><span>01 / 学生提问</span><em>需要学生账号</em></div>
+          <h3>写下你卡住的那一刻</h3>
+          <p>班次、进度、你已经试过什么、学生什么反应。写得越具体，AI 的第一版越有用，教师也更容易接着往下说。</p>
+          <div class="hm-entry-visual" id="qaBlock">${qaSlides}
+            <div class="qa-dots">${HOME_QA.map((_, i) => `<i class="${i === 0 ? 'on' : ''}"></i>`).join('')}</div>
+          </div>
+          <a class="hm-entry-go" href="#/student">进入提问 <span>→</span></a>
+        </article>
+
+        <article class="hm-entry hm-entry-key" data-reveal style="--d:.1s">
+          <div class="hm-entry-top"><span>02 / 教师回答</span><em>需要教师账号</em></div>
+          <h3>把经验留给下一个人</h3>
+          <p>工作台把 AI 答不准、还没人接的问题排在前面。你写的过程不用完整，具体到动作和顺序，比讲原则管用。</p>
+          <div class="hm-entry-visual hm-chart">
+            <div class="hm-chart-head"><span>教师补充后，同类问题的置信度</span><em>示意</em></div>
+            <svg viewBox="0 0 300 150" class="hm-chart-svg" aria-hidden="true">
+              <defs>
+                <linearGradient id="areaFill" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#ffffff" stop-opacity=".28"/>
+                  <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+                </linearGradient>
+                <clipPath id="chartReveal"><rect x="0" y="0" width="0" height="150"/></clipPath>
+              </defs>
+              <g class="chart-axis" stroke="rgba(255,255,255,.10)" stroke-width="1">
+                <line x1="20" y1="120" x2="290" y2="120"/>
+                <line x1="20" y1="85" x2="290" y2="85"/>
+                <line x1="20" y1="50" x2="290" y2="50"/>
+              </g>
+              <g clip-path="url(#chartReveal)">
+                <path class="chart-area" d="M 30 112 L 90 104 L 150 82 L 210 56 L 275 26 L 275 120 L 30 120 Z" fill="url(#areaFill)"/>
+                <path class="chart-line" d="M 30 112 L 90 104 L 150 82 L 210 56 L 275 26" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                <g class="chart-dot" fill="#fff">
+                  <circle cx="30" cy="112" r="3"/><circle cx="90" cy="104" r="3"/>
+                  <circle cx="150" cy="82" r="3"/><circle cx="210" cy="56" r="3"/>
+                  <circle cx="275" cy="26" r="3.6"/>
+                </g>
+              </g>
+            </svg>
+            <div class="hm-chart-foot"><span>第 1 次提问</span><span>同类问题第 5 次</span></div>
+          </div>
+          <a class="hm-entry-go" href="#/teacher">进入工作台 <span>→</span></a>
+        </article>
+
+        <article class="hm-entry" data-reveal style="--d:.16s">
+          <div class="hm-entry-top"><span>03 / 问答广场</span><em>无需登录</em></div>
+          <h3>看别人怎么问、怎么答</h3>
+          <p>全站的提问和回答都在这里，包括 AI 的初答、教师的补充，以及置信度是怎么变的。可以按学科筛，也能直接搜。</p>
+          <div class="hm-entry-visual hm-tree">
+            <svg viewBox="0 0 300 160" class="hm-tree-svg" aria-hidden="true">
+              <g fill="none" stroke="rgba(255,255,255,.22)" stroke-width="1.2">
+                <path d="M180 44 C180 73,105 73,105 102"/>
+                <path d="M180 44 C180 73,150 73,150 102"/>
+                <path d="M180 44 C180 73,215 73,215 102"/>
+                <path d="M105 102 C105 122,70 122,70 140"/>
+                <path d="M105 102 C105 122,120 122,120 140"/>
+                <path d="M215 102 C215 122,230 122,230 140"/>
+                <path d="M215 102 C215 122,265 122,265 140"/>
+              </g>
+              <g fill="rgba(255,255,255,.9)" font-size="8" text-anchor="middle" font-family="inherit">
+                <text x="180" y="38">提问</text>
+                <text x="105" y="97">学科</text><text x="150" y="97">学段</text><text x="215" y="97">场景</text>
+                <text x="70" y="152">语文</text><text x="120" y="152">数学</text><text x="230" y="152">备课</text><text x="265" y="152">班级</text>
+              </g>
+              <g fill="#fff">
+                <circle r="2.6"><animateMotion dur="3.4s" repeatCount="indefinite" path="M180 44 C180 73,105 73,105 102"/></circle>
+                <circle r="2.2" opacity=".8"><animateMotion dur="4.2s" begin=".6s" repeatCount="indefinite" path="M180 44 C180 73,150 73,150 102"/></circle>
+                <circle r="2.4"><animateMotion dur="3.8s" begin="1.2s" repeatCount="indefinite" path="M180 44 C180 73,215 73,215 102"/></circle>
+                <circle r="1.9" opacity=".7"><animateMotion dur="4.6s" begin=".3s" repeatCount="indefinite" path="M105 102 C105 122,70 122,70 140"/></circle>
+                <circle r="1.9" opacity=".7"><animateMotion dur="4.1s" begin="1.6s" repeatCount="indefinite" path="M215 102 C215 122,265 122,265 140"/></circle>
+              </g>
+            </svg>
+            <p class="hm-tree-note">一条回答被拆成学科、学段、场景，按需要检索</p>
+          </div>
+          <a class="hm-entry-go" href="#/square">随便看看 <span>→</span></a>
+        </article>
+      </div>
+    </section>
+
+    <section class="hm-section hm-kbsec">
+      <div class="hm-sec-head hm-sec-head-row" data-reveal>
+        <div>
+          <h2>AI 知识库</h2>
+          <p>教师写下的每一条，都会变成一条可以被检索、被引用的经验。</p>
+        </div>
+        <a class="hm-btn hm-btn-line hm-btn-sm" href="#/knowledge">全部 ${Number(s.knowledge || 0)} 条 →</a>
+      </div>
+      <div class="hm-kb-grid">
+        ${topKb.length ? topKb.map(homeKbCard).join('') : '<div class="hm-kb-empty">知识库还是空的。等第一条教师回答，它就会出现。</div>'}
+      </div>
+    </section>
+
+    <section class="hm-final">
+      <div class="hm-final-glow"></div>
+      <h2 data-reveal>你的第一个问题，<br/><span class="hm-serif-inline">也会成为别人能查到的一条</span></h2>
+      <p data-reveal style="--d:.06s">不用等平台攒够经验。现在问，AI 现在就答；教师答完，下一个问的人就能快一点。</p>
+      <div class="hm-cta hm-cta-center" data-reveal style="--d:.1s">
+        <a class="hm-btn hm-btn-solid" href="#/student">学生提问<span>→</span></a>
+        <a class="hm-btn hm-btn-line" href="#/teacher">教师回答</a>
+      </div>
+      <div class="hm-final-foot">
+        <span>青蓝桥 · 青，取之于蓝，而青于蓝</span>
+        <span><a href="#/about">AI 学习机制</a> · <a href="#/square">问答广场</a> · <a href="#/knowledge">知识库</a></span>
+      </div>
+    </section>
+  </div>`;
+}
+
+/* ------------------------------ 首页动效 ------------------------------ */
+const homeFX = { raf: 0, timer: 0, io2: null, obs: [], move: null, leave: null, canvas: 0, safety: 0 };
+
+function unmountHome() {
+  cancelAnimationFrame(homeFX.raf);
+  clearInterval(homeFX.timer);
+  if (homeFX.io2) homeFX.io2.disconnect();
+  homeFX.obs.forEach((o) => o.disconnect());
+  clearTimeout(homeFX.safety);
+  cancelAnimationFrame(homeFX.canvas);
+  const hero = document.querySelector('.hm-hero');
+  if (hero && homeFX.move) hero.removeEventListener('mousemove', homeFX.move);
+  if (hero && homeFX.leave) hero.removeEventListener('mouseleave', homeFX.leave);
+  homeFX.raf = homeFX.timer = homeFX.canvas = 0;
+  homeFX.obs = [];
+  homeFX.io2 = homeFX.move = homeFX.leave = null;
+}
+
+function mountHome() {
+  unmountHome();
+  const root = document.querySelector('.hm');
+  if (!root) return;
+
+  /* 进入视口渐显 */
+  const reveal = (nodes) => {
+    if (!('IntersectionObserver' in window)) return nodes.forEach((n) => n.classList.add('in'));
+    homeFX.io2 = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((en) => {
+          if (en.isIntersecting) {
+            en.target.classList.add('in');
+            homeFX.io2.unobserve(en.target);
+          }
+        });
+      },
+      { threshold: 0.14, rootMargin: '0px 0px -8% 0px' }
+    );
+    nodes.forEach((n) => homeFX.io2.observe(n));
+  };
+  reveal(Array.from(root.querySelectorAll('[data-reveal]')));
+  homeFX.safety = setTimeout(() => {
+    root.querySelectorAll('[data-reveal]:not(.in)').forEach((el) => {
+      if (el.getBoundingClientRect().top < window.innerHeight * 0.98) el.classList.add('in');
+    });
+  }, 2600);
+
+  /* 数字滚动 + 进度条 + 图表揭示 */
+  const animate = (el) => {
+    const target = Number(el.dataset.count || 0);
+    const dur = 1200;
+    const t0 = performance.now();
+    const step = (t) => {
+      const p = Math.min(1, (t - t0) / dur);
+      const e = 1 - Math.pow(1 - p, 3);
+      el.textContent = String(Math.round(target * e));
+      if (p < 1) homeFX.raf = requestAnimationFrame(step);
+    };
+    homeFX.raf = requestAnimationFrame(step);
+  };
+
+  const chartClip = root.querySelector('#chartReveal rect');
+  const revealChart = () => {
+    if (!chartClip) return;
+    const dur = 1400;
+    const t0 = performance.now();
+    const step = (t) => {
+      const p = Math.min(1, (t - t0) / dur);
+      const e = 1 - Math.pow(1 - p, 3);
+      chartClip.setAttribute('width', String(Math.round(320 * e)));
+      if (p < 1) homeFX.raf = requestAnimationFrame(step);
+    };
+    homeFX.raf = requestAnimationFrame(step);
+  };
+
+  const analytics = root.querySelector('.hm-analytics');
+  const entries = root.querySelector('.hm-entries');
+  const charts = root.querySelector('.hm-chart');
+
+  const once = (el, fn) => {
+    if (!el || !('IntersectionObserver' in window)) return fn();
+    const ob = new IntersectionObserver(
+      (list) => {
+        if (list.some((en) => en.isIntersecting)) {
+          fn();
+          ob.disconnect();
+        }
+      },
+      { threshold: 0.24 }
+    );
+    ob.observe(el);
+    homeFX.obs.push(ob);
+  };
+
+  once(analytics, () => {
+    root.querySelectorAll('[data-count]').forEach(animate);
+    root.querySelectorAll('.hm-track i').forEach((bar, i) => {
+      setTimeout(() => {
+        bar.style.width = `${Math.max(4, Number(bar.dataset.w || 0))}%`;
+      }, 120 * i);
+    });
+  });
+  once(charts, revealChart);
+
+  /* 3D 倾斜：先有一个初始倾角，900ms 后跟随鼠标 */
+  const card = root.querySelector('#storyCard');
+  const hero = root.querySelector('.hm-hero');
+  if (card && hero) {
+    let tx = -6, ty = 10, cx = -6, cy = 10, idle = true, running = false;
+    const apply = () => {
+      card.style.transform = `rotateX(${cx.toFixed(2)}deg) rotateY(${cy.toFixed(2)}deg) translateZ(0)`;
+    };
+    apply();
+    setTimeout(() => { idle = false; }, 900);
+
+    const loop = () => {
+      cx += (tx - cx) * 0.08;
+      cy += (ty - cy) * 0.08;
+      apply();
+      if (Math.abs(tx - cx) > 0.01 || Math.abs(ty - cy) > 0.01) {
+        homeFX.canvas = requestAnimationFrame(loop);
+      } else {
+        running = false;
+      }
+    };
+    const kick = () => {
+      if (!running) {
+        running = true;
+        homeFX.canvas = requestAnimationFrame(loop);
+      }
+    };
+
+    homeFX.move = (e) => {
+      if (idle) return;
+      const r = hero.getBoundingClientRect();
+      const px = (e.clientX - r.left) / r.width - 0.5;
+      const py = (e.clientY - r.top) / r.height - 0.5;
+      tx = -py * 14;
+      ty = px * 20;
+      kick();
+    };
+    homeFX.leave = () => {
+      tx = -6;
+      ty = 10;
+      kick();
+    };
+    hero.addEventListener('mousemove', homeFX.move);
+    hero.addEventListener('mouseleave', homeFX.leave);
+  }
+
+  /* 问答轮播：4000ms 一轮 */
+  const qa = root.querySelector('#qaBlock');
+  if (qa) {
+    const slides = Array.from(qa.querySelectorAll('.qa-slide'));
+    const dots = Array.from(qa.querySelectorAll('.qa-dots i'));
+    let i = 0;
+    homeFX.timer = setInterval(() => {
+      if (!document.body.contains(slides[0])) return clearInterval(homeFX.timer);
+      slides[i].classList.remove('on');
+      dots[i] && dots[i].classList.remove('on');
+      i = (i + 1) % slides.length;
+      slides[i].classList.add('on');
+      dots[i] && dots[i].classList.add('on');
+    }, 4000);
+  }
+
+  /* 背景光带 */
+  const cv = root.querySelector('#heroAura');
+  if (cv) {
+    const ctx = cv.getContext('2d');
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    let w = 0, h = 0;
+    const resize = () => {
+      w = cv.clientWidth;
+      h = cv.clientHeight;
+      cv.width = Math.round(w * dpr);
+      cv.height = Math.round(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+    resize();
+    const onResize = () => resize();
+    window.addEventListener('resize', onResize);
+
+    const lines = Array.from({ length: 7 }, (_, k) => ({
+      y: 0.24 + k * 0.1,
+      amp: 10 + Math.random() * 26,
+      sp: 0.00016 + Math.random() * 0.00022,
+      ph: Math.random() * Math.PI * 2,
+      a: 0.05 + Math.random() * 0.12,
+    }));
+
+    let t = 0;
+    const draw = () => {
+      if (!document.body.contains(cv)) {
+        window.removeEventListener('resize', onResize);
+        return;
+      }
+      t += 16;
+      ctx.clearRect(0, 0, w, h);
+      lines.forEach((L) => {
+        ctx.beginPath();
+        for (let x = 0; x <= w; x += 8) {
+          const y = h * L.y + Math.sin(x * 0.006 + t * L.sp * 16 + L.ph) * L.amp;
+          x === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+        }
+        const grad = ctx.createLinearGradient(0, 0, w, 0);
+        grad.addColorStop(0, `rgba(120,220,255,0)`);
+        grad.addColorStop(0.35, `rgba(120,220,255,${L.a})`);
+        grad.addColorStop(0.62, `rgba(180,255,225,${L.a * 0.9})`);
+        grad.addColorStop(1, `rgba(255,255,255,0)`);
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      });
+      homeFX.canvas = requestAnimationFrame(draw);
+    };
+    homeFX.canvas = requestAnimationFrame(draw);
+  }
 }
 
 /* ------------------------------ 问答广场 ------------------------------ */
@@ -1248,6 +1525,11 @@ async function route() {
     state.lastPath = pathKey;
   };
 
+  const known = ['', 'home', 'q', 'student', 'ask', 'square', 'teacher', 'workbench', 'knowledge', 'me', 'about'];
+  const isHome = !known.includes(parts[0]) || parts[0] === '' || parts[0] === 'home';
+  document.body.classList.toggle('is-home', isHome);
+  if (!isHome) unmountHome();
+
   renderTopbar();
   app.innerHTML = '<div class="card empty">加载中…</div>';
   try {
@@ -1268,6 +1550,7 @@ async function route() {
     else html = await viewHome();
     app.innerHTML = html;
     afterRender();
+    if (isHome) mountHome();
   } catch (e) {
     app.innerHTML = `<div class="card empty"><strong>加载失败</strong>${esc(e.message)}</div>`;
     state.lastPath = pathKey;

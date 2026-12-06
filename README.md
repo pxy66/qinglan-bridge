@@ -60,7 +60,7 @@ PORT=3000 node server.js      # 或 npm start
 
 | 路由 | 作用 | 权限 |
 | --- | --- | --- |
-| `#/` | 首页：大标题、AI 学习闭环、三个入口、实例截图、知识库预览 | 公开 |
+| `#/` | 首页：暗色落地页（3D 经验卡、学科跑马灯、数字滚动、三个入口、知识库预览） | 公开 |
 | `#/student` | 学生提问：写问题 → AI 实时试答 → 发布，下方是「我的提问」 | 需师范生账号 |
 | `#/teacher` | 教师回答：优先列出 AI 置信度低、还没人回答的问题；含「我的回答」 | 需教师账号 |
 | `#/square` | 问答广场：所有人的提问与回答，按学科/状态筛选、搜索、平台动态 | 公开 |
@@ -142,7 +142,8 @@ qinglan-bridge/
 ├── fly.toml            Fly.io 配置（带持久卷）
 ├── DEPLOY.md           公网部署详细步骤
 ├── public/index.html
-├── public/styles.css
+├── public/styles.css    站内页面样式（浅色）
+├── public/home.css      首页专用暗色样式（仅 body.is-home 生效）
 ├── public/app.js       前端路由与页面（原生 JS）
 └── data/db.json        运行时生成
 ```

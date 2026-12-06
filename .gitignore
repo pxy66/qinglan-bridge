@@ -7,3 +7,6 @@ data/config.json
 
 # local secret
 deploy-hook.txt
+
+# local screenshots
+shots/
