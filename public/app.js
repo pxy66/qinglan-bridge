@@ -243,51 +243,20 @@ async function viewHome() {
   return `
   <div class="hm">
     <section class="hm-hero">
-      <canvas id="heroAura" class="hm-aura" aria-hidden="true"></canvas>
-      <div class="hm-hero-glow"></div>
+      <div class="hm-hero-wash" aria-hidden="true"></div>
       <div class="hm-hero-inner">
-        <div class="hm-hero-copy">
-          <p class="hm-eyebrow" data-reveal><i class="hm-live"></i>师范生 × 一线教师 · 课堂经验共建</p>
-          <h1 class="hm-title" data-reveal style="--d:.06s">青蓝桥</h1>
-          <p class="hm-serif" data-reveal style="--d:.1s">青，取之于蓝，而青于蓝</p>
-          <div class="hm-lead" data-reveal style="--d:.14s">
-            <p>实习的第一节课、备不完的教案、学生突然抛过来的一个问题——这些事大多没有标准答案，只有别人已经踩过的坑。</p>
-            <p>这里的做法很笨：师范生把卡住的那一刻写具体，AI 先给一版初步的回应，一线教师再补上自己当时是怎么处理的。教师写下的内容会被整理入库，下一个遇到相似情况的实习生，看到的回答会更贴近课堂一点。</p>
-          </div>
-          <div class="hm-cta" data-reveal style="--d:.18s">
-            <a class="hm-btn hm-btn-solid" href="#/student">写下我的问题<span>→</span></a>
-            <a class="hm-btn hm-btn-line" href="#/teacher">我去回答</a>
-          </div>
-          <p class="hm-alt" data-reveal style="--d:.22s">或者先翻翻 <a href="#/square">问答广场</a> —— 所有提问与回答公开可读，不用登录</p>
+        <p class="hm-eyebrow" data-reveal><i class="hm-live"></i>师范生与一线教师 · 课堂经验共建</p>
+        <h1 class="hm-title" data-reveal style="--d:.06s">青蓝桥</h1>
+        <p class="hm-tagline" data-reveal style="--d:.1s">青，取之于蓝，而青于蓝</p>
+        <div class="hm-lead" data-reveal style="--d:.14s">
+          <p>师范生把课上真正卡住的地方写下来，一线教师补上自己当时是怎么处理的。</p>
+          <p>AI 先给一版初步回应，教师的做法随后收进知识库；下次遇到相近的问题，回答就能更贴近教室里的实际情况。</p>
         </div>
-
-        <div class="hm-card-wrap" data-reveal style="--d:.12s">
-          <div id="storyCard" class="hm-story">
-            <div class="hm-story-glow"></div>
-            <div class="hm-story-top">
-              <span class="hm-story-pill">课堂片段</span>
-              <span class="hm-story-no">No. 006</span>
-            </div>
-            <p class="hm-story-kicker">语文 · 教学实习</p>
-            <h3>第一次上台，声音发抖</h3>
-            <p class="hm-story-q">试讲的时候手抖、声音发飘，越提醒自己别紧张，抖得越厉害。</p>
-            <div class="hm-story-ai">
-              <div class="hm-story-ai-head"><span>AI</span><em>置信度 22%</em></div>
-              <p>知识库里没有同类经验。先给一版通用思路，具体做法等教师补。</p>
-            </div>
-            <div class="hm-story-ans">
-              <span class="hm-story-ava">林</span>
-              <div>
-                <b>林晚照</b><em>杭州市第二中学 · 教龄 12 年</em>
-                <p>"提前十分钟站到讲台上，把开场三分钟写成不用想的动作。"</p>
-              </div>
-            </div>
-            <div class="hm-story-foot">
-              <span class="hm-story-conf">22% → 64%</span>
-              <span>已被 3 个相似问题引用</span>
-            </div>
-          </div>
+        <div class="hm-cta hm-cta-center" data-reveal style="--d:.18s">
+          <a class="hm-btn hm-btn-solid" href="#/student">学生提问<span>→</span></a>
+          <a class="hm-btn hm-btn-line" href="#/teacher">教师回答</a>
         </div>
+        <p class="hm-alt" data-reveal style="--d:.22s">也可以先逛逛 <a href="#/square">问答广场</a>，所有提问和回答都公开，不用登录</p>
       </div>
 
       <div class="hm-marquee" id="marquee">
@@ -314,7 +283,7 @@ async function viewHome() {
             </div>
             <div class="hm-bar">
               <div class="hm-bar-top"><span>经验被再次引用</span><em>${Number(s.reused || 0)} 次</em></div>
-              <div class="hm-track"><i data-w="${Math.min(100, Number(s.reused || 0) * 12)}" style="--c:#ffffff"></i></div>
+              <div class="hm-track"><i data-w="${Math.min(100, Number(s.reused || 0) * 12)}" style="--c:#14181d"></i></div>
             </div>
           </div>
           <p class="hm-panel-note">数字不大。每一条后面是一个具体的班、一节具体的课。</p>
@@ -322,7 +291,7 @@ async function viewHome() {
 
         <div class="hm-copy">
           <h2>先把问题写具体，<br/><span class="hm-serif-inline">回答才可能具体</span></h2>
-          <p>"我是师范生，怎么上课？"这样的问题，谁也答不了。把学段、进度、你已经试过的做法、学生的反应写进去，回答才有落点。</p>
+          <p>"我是师范生，怎么上课？"这样的问题，谁也答不了。把学段、进度、你已经试过的做法、学生的反应写进去，别人才知道从哪儿接话。</p>
           <ul class="hm-list">
             <li><b>提问</b>写清班级情况和你试过的办法，AI 立刻给一版初步回应。</li>
             <li><b>回答</b>教师不必写完整方案，一个具体动作、一句当时说的话就够。</li>
@@ -335,15 +304,15 @@ async function viewHome() {
 
     <section class="hm-section hm-entries">
       <div class="hm-sec-head" data-reveal>
-        <h2>三个入口，<span class="hm-serif-inline">一条闭环</span></h2>
-        <p>按身份进去，做该做的事。暂时不想登录，广场里的内容都能读。</p>
+        <h2>三个入口，<span class="hm-serif-inline">各管一段</span></h2>
+        <p>按身份进去，做该做的事。不想登录也能读广场里的内容。</p>
       </div>
 
       <div class="hm-entry-grid">
         <article class="hm-entry" data-reveal style="--d:.04s">
           <div class="hm-entry-top"><span>01 / 学生提问</span><em>需要学生账号</em></div>
           <h3>写下你卡住的那一刻</h3>
-          <p>班次、进度、你已经试过什么、学生什么反应。写得越具体，AI 的第一版越有用，教师也更容易接着往下说。</p>
+          <p>班级情况、教学进度、你已经试过什么、学生什么反应。写得越具体，AI 的第一版越有用，教师也更容易接着往下说。</p>
           <div class="hm-entry-visual" id="qaBlock">${qaSlides}
             <div class="qa-dots">${HOME_QA.map((_, i) => `<i class="${i === 0 ? 'on' : ''}"></i>`).join('')}</div>
           </div>
@@ -390,7 +359,7 @@ async function viewHome() {
           <p>全站的提问和回答都在这里，包括 AI 的初答、教师的补充，以及置信度是怎么变的。可以按学科筛，也能直接搜。</p>
           <div class="hm-entry-visual hm-tree">
             <svg viewBox="0 0 300 160" class="hm-tree-svg" aria-hidden="true">
-              <g fill="none" stroke="rgba(255,255,255,.22)" stroke-width="1.2">
+              <g fill="none" stroke="rgba(18,24,32,.17)" stroke-width="1.2">
                 <path d="M180 44 C180 73,105 73,105 102"/>
                 <path d="M180 44 C180 73,150 73,150 102"/>
                 <path d="M180 44 C180 73,215 73,215 102"/>
@@ -399,12 +368,12 @@ async function viewHome() {
                 <path d="M215 102 C215 122,230 122,230 140"/>
                 <path d="M215 102 C215 122,265 122,265 140"/>
               </g>
-              <g fill="rgba(255,255,255,.9)" font-size="8" text-anchor="middle" font-family="inherit">
+              <g fill="rgba(18,24,32,.62)" font-size="8" text-anchor="middle" font-family="inherit">
                 <text x="180" y="38">提问</text>
                 <text x="105" y="97">学科</text><text x="150" y="97">学段</text><text x="215" y="97">场景</text>
                 <text x="70" y="152">语文</text><text x="120" y="152">数学</text><text x="230" y="152">备课</text><text x="265" y="152">班级</text>
               </g>
-              <g fill="#fff">
+              <g fill="#14181d">
                 <circle r="2.6"><animateMotion dur="3.4s" repeatCount="indefinite" path="M180 44 C180 73,105 73,105 102"/></circle>
                 <circle r="2.2" opacity=".8"><animateMotion dur="4.2s" begin=".6s" repeatCount="indefinite" path="M180 44 C180 73,150 73,150 102"/></circle>
                 <circle r="2.4"><animateMotion dur="3.8s" begin="1.2s" repeatCount="indefinite" path="M180 44 C180 73,215 73,215 102"/></circle>
@@ -441,7 +410,7 @@ async function viewHome() {
         <a class="hm-btn hm-btn-line" href="#/teacher">教师回答</a>
       </div>
       <div class="hm-final-foot">
-        <span>青蓝桥 · 青，取之于蓝，而青于蓝</span>
+        <span>青蓝桥 · 师范生与一线教师的课堂经验库</span>
         <span><a href="#/about">AI 学习机制</a> · <a href="#/square">问答广场</a> · <a href="#/knowledge">知识库</a></span>
       </div>
     </section>

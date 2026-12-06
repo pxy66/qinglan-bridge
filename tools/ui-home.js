@@ -46,25 +46,23 @@ const check = (name, ok, extra = '') => results.push({ name, ok, extra });
   await go('?t=' + Date.now(), 2600);
   await go('#/', 2600);
 
-  check('首页暗色模式生效', (await evaluate("document.body.classList.contains('is-home')")) === true);
+  check('首页浅色主题生效', (await evaluate("document.body.classList.contains('is-home')")) === true);
   check('大标题为青蓝桥', (await evaluate("(document.querySelector('.hm-title')||{}).innerText")) === '青蓝桥');
   check('两个主要按钮', (await evaluate("document.querySelectorAll('.hm-cta a').length")) >= 2);
-  check('主按钮文字可见', (await evaluate("(document.querySelector('.hm-btn-solid')||{}).innerText || ''")).includes('写下我的问题'));
-  check('主按钮文字为深色', (await evaluate("getComputedStyle(document.querySelector('.hm-btn-solid')).color")) === 'rgb(10, 12, 14)');
+  check('主按钮文字可见', (await evaluate("(document.querySelector('.hm-btn-solid')||{}).innerText || ''")).includes('学生提问'));
+  check('主按钮为深底白字', (await evaluate("(() => { const s = getComputedStyle(document.querySelector('.hm-btn-solid')); return s.color + '|' + s.backgroundColor; })()")) === 'rgb(255, 255, 255)|rgb(20, 24, 29)');
+  check('副标题使用宋体', /Songti|SimSun|STSong|Noto Serif/.test(await evaluate("getComputedStyle(document.querySelector('.hm-tagline')).fontFamily")));
+  check('首屏为居中版（无 3D 卡）', (await evaluate("document.querySelector('#storyCard')")) === null);
   check('三个入口卡', (await evaluate("document.querySelectorAll('.hm-entry').length")) === 3);
   check('知识库卡 3 张', (await evaluate("document.querySelectorAll('.hm-kb').length")) === 3);
   check('跑马灯存在', (await evaluate("!!document.querySelector('#marquee .hm-marquee-track')")) === true);
-  check('背景不是纯白', (await evaluate("getComputedStyle(document.body).backgroundColor")) === 'rgb(0, 0, 0)');
-
-  /* 3D 卡片：初始有倾角 */
-  const tilt0 = await evaluate("document.querySelector('#storyCard').style.transform");
-  check('故事卡有初始倾角', /rotateX/.test(tilt0), tilt0);
-  await sleep(1000);
+  check('页面背景为白色', (await evaluate("getComputedStyle(document.body).backgroundColor")) === 'rgb(255, 255, 255)');
 
   /* 数字滚动 */
   await evaluate("document.querySelector('.hm-analytics').scrollIntoView({block:'center'})");
   await sleep(2200);
-  check('数字滚动到真实值', (await evaluate("document.querySelector('[data-count]').textContent")) === '6');
+  const cntTarget = await evaluate("document.querySelector('[data-count]').dataset.count");
+  check('数字滚动到真实值', (await evaluate("document.querySelector('[data-count]').textContent")) === cntTarget, 'target=' + cntTarget);
   check('进度条已展开', (await evaluate("parseFloat(document.querySelector('.hm-track i').style.width) || 0")) > 10);
 
   /* 图表揭示 */
@@ -79,14 +77,11 @@ const check = (name, ok, extra = '') => results.push({ name, ok, extra });
   const qa1 = await evaluate("document.querySelector('.qa-slide.on').dataset.i");
   check('问答每 4 秒轮换', qa0 !== qa1, `${qa0} → ${qa1}`);
 
-  /* 鼠标跟随（倾斜角变化） */
+  /* 跑马灯滚动中 */
   await evaluate("window.scrollTo(0,0)");
-  await sleep(700);
-  const box = await evaluate("(() => { const r = document.querySelector('.hm-hero').getBoundingClientRect(); return {x: Math.round(r.left + r.width * 0.85), y: Math.round(r.top + r.height * 0.3)}; })()");
-  await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: box.x, y: box.y, button: 'none' });
-  await sleep(700);
-  const tilt1 = await evaluate("document.querySelector('#storyCard').style.transform");
-  check('故事卡跟随鼠标倾斜', tilt1 !== tilt0, tilt1);
+  await sleep(600);
+  const mq = await evaluate("getComputedStyle(document.querySelector('.hm-marquee-track')).animationName");
+  check('跑马灯在滚动', mq === 'hm-marquee', mq);
 
   /* 2. 首页按钮跳转 */
   await evaluate("window.scrollTo(0,0)");

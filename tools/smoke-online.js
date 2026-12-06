@@ -32,7 +32,7 @@ function check(name, ok, detail = '') { checks.push({ name, ok, detail }); }
   const home = req('/');
   const asset = (home.text.match(/app\.js\?v=([0-9a-z]+)/) || [])[1];
   check('首页 200', home.status === 200, `status=${home.status}`);
-  check('前端资源版本 20251206f', asset === '20251206f', `asset=${asset}`);
+  check('前端资源版本 20251207c', asset === '20251207c', `asset=${asset}`);
   check('首页含三个入口', ['学生提问', '教师回答', '问答广场'].every(k => home.text.includes(k)));
 
   const js = req('/app.js');
