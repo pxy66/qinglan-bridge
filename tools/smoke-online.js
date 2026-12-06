@@ -1,10 +1,11 @@
 const { execFileSync } = require('child_process');
 
-const PROXY = 'http://127.0.0.1:7897';
+const PROXY = process.env.ONLINE_PROXY || '';
 const BASE = 'https://qinglan-bridge.onrender.com';
 
 function req(path, { method = 'GET', body, token } = {}) {
-  const args = ['-s', '-m', '45', '-x', PROXY, '-o', '-', '-w', '\n__STATUS__%{http_code}', '-X', method, BASE + path];
+  const args = ['-s', '-m', '45', '-o', '-', '-w', '\n__STATUS__%{http_code}', '-X', method, BASE + path];
+  if (PROXY) args.unshift('-x', PROXY);
   if (token) args.push('-H', 'Authorization: Bearer ' + token);
   if (body) args.push('-H', 'Content-Type: application/json', '-d', JSON.stringify(body));
   const nap = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
