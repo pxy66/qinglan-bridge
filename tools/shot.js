@@ -23,6 +23,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     `--remote-debugging-port=${PORT}`,
     '--disable-gpu',
     '--hide-scrollbars',
+    ...(process.env.SHOT_PROXY ? [`--proxy-server=${process.env.SHOT_PROXY}`] : []),
     '--no-first-run',
     '--no-default-browser-check',
     `--user-data-dir=${profile}`,

@@ -7,12 +7,16 @@ function req(path, { method = 'GET', body, token } = {}) {
   const args = ['-s', '-m', '45', '-x', PROXY, '-o', '-', '-w', '\n__STATUS__%{http_code}', '-X', method, BASE + path];
   if (token) args.push('-H', 'Authorization: Bearer ' + token);
   if (body) args.push('-H', 'Content-Type: application/json', '-d', JSON.stringify(body));
+  const nap = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
   let out = '';
-  try {
-    out = execFileSync('curl', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
-  } catch (e) {
-    return { status: 0, text: '', json: null };
+  for (let attempt = 0; attempt < 4; attempt++) {
+    try {
+      out = execFileSync('curl', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+      if (out && out.includes('__STATUS__')) break;
+    } catch (e) {}
+    if (attempt < 3) nap(1500);
   }
+  if (!out || !out.includes('__STATUS__')) return { status: 0, text: '', json: null };
   const i = out.lastIndexOf('__STATUS__');
   const status = Number(out.slice(i + 10).trim());
   const text = out.slice(0, i).trim();
@@ -28,11 +32,14 @@ function check(name, ok, detail = '') { checks.push({ name, ok, detail }); }
   const home = req('/');
   const asset = (home.text.match(/app\.js\?v=([0-9a-z]+)/) || [])[1];
   check('首页 200', home.status === 200, `status=${home.status}`);
-  check('前端资源版本 20251205b', asset === '20251205b', `asset=${asset}`);
+  check('前端资源版本 20251206f', asset === '20251206f', `asset=${asset}`);
   check('首页含三个入口', ['学生提问', '教师回答', '问答广场'].every(k => home.text.includes(k)));
 
   const js = req('/app.js');
   check('app.js 可加载', js.status === 200 && js.text.length > 10000, `bytes=${js.text.length}`);
+  const homeCss = req('/home.css');
+  check('home.css 可加载', homeCss.status === 200 && homeCss.text.length > 5000, `bytes=${homeCss.text.length}`);
+  check('首页引用 home.css', home.text.includes('/home.css'));
   const css = req('/styles.css');
   check('styles.css 可加载', css.status === 200 && css.text.length > 5000, `bytes=${css.text.length}`);
   check('JS 内含新路由', js.text.includes('#/student') && js.text.includes('#/teacher'), '');

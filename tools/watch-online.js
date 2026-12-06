@@ -22,8 +22,8 @@ function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
     let up = '';
     try { up = JSON.parse(health).uptimeSeconds; } catch {}
     const navHits = ['学生提问', '教师回答', '问答广场'].filter(k => html.includes(k));
-    console.log(`[${i}] bytes=${html.length} asset=${m ? m[1] : 'none'} uptime=${up || '?'} nav=${navHits.join('/') || 'none'}`);
-    if (m && m[1] === '20251205b' && navHits.length >= 3) {
+    console.log(`[${i}] bytes=${html.length} asset=${m ? m[1] : 'none'} uptime=${up || '?'} nav=${navHits.join('/') || 'none'} homecss=${html.includes('home.css')}`);
+    if (m && m[1] === (process.env.ASSET_VER || '20251206f') && html.includes('home.css')) {
       console.log('RESULT: NEW VERSION IS LIVE');
       process.exit(0);
     }
