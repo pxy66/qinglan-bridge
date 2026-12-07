@@ -34,7 +34,7 @@ function check(name, ok, detail = '') { checks.push({ name, ok, detail }); }
   const asset = (home.text.match(/app\.js\?v=([0-9a-z]+)/) || [])[1];
   check('首页 200', home.status === 200, `status=${home.status}`);
   check('前端资源版本 20251208a', asset === '20251208a', `asset=${asset}`);
-  check('首页含三大场域入口', ['学生端', '教师端', '广场端', '教研闭环'].every(k => home.text.includes(k)));
+  check('首页三大场域入口（导航）', ['发起议题', '名师解惑', '教研广场', '知识图谱'].every(k => home.text.includes(k)));
 
   const js = req('/app.js');
   check('app.js 可加载', js.status === 200 && js.text.length > 10000, `bytes=${js.text.length}`);
@@ -44,6 +44,7 @@ function check(name, ok, detail = '') { checks.push({ name, ok, detail }); }
   const css = req('/styles.css');
   check('styles.css 可加载', css.status === 200 && css.text.length > 5000, `bytes=${css.text.length}`);
   check('JS 内含新路由', js.text.includes('#/student') && js.text.includes('#/teacher'), '');
+  check('首页三大场域在 JS 中', ['学生端', '教师端', '广场端', '教研闭环'].every(k => js.text.includes(k)));
   check('JS 内不含旧首页函数 viewHowHeLearns', !js.text.includes('viewHowHeLearns'));
 
   const health = req('/api/health');
