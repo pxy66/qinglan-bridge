@@ -33,8 +33,8 @@ function check(name, ok, detail = '') { checks.push({ name, ok, detail }); }
   const home = req('/');
   const asset = (home.text.match(/app\.js\?v=([0-9a-z]+)/) || [])[1];
   check('首页 200', home.status === 200, `status=${home.status}`);
-  check('前端资源版本 20251207c', asset === '20251207c', `asset=${asset}`);
-  check('首页含三个入口', ['学生提问', '教师回答', '问答广场'].every(k => home.text.includes(k)));
+  check('前端资源版本 20251208a', asset === '20251208a', `asset=${asset}`);
+  check('首页含三大场域入口', ['学生端', '教师端', '广场端', '教研闭环'].every(k => home.text.includes(k)));
 
   const js = req('/app.js');
   check('app.js 可加载', js.status === 200 && js.text.length > 10000, `bytes=${js.text.length}`);
@@ -54,7 +54,7 @@ function check(name, ok, detail = '') { checks.push({ name, ok, detail }); }
 
   const qs = req('/api/questions');
   const count = Array.isArray(qs.json) ? qs.json.length : (qs.json && (qs.json.items || qs.json.questions) ? (qs.json.items || qs.json.questions).length : 0);
-  check('问答广场数据可读', qs.status === 200 && count > 0, `count=${count}`);
+  check('教研广场数据可读', qs.status === 200 && count > 0, `count=${count}`);
 
   const me401 = req('/api/me');
   check('未登录访问 /api/me 返回 401', me401.status === 401, `status=${me401.status}`);
@@ -75,7 +75,7 @@ function check(name, ok, detail = '') { checks.push({ name, ok, detail }); }
 
   const kn = req('/api/knowledge');
   const knCount = Array.isArray(kn.json) ? kn.json.length : (kn.json && (kn.json.items || kn.json.knowledge) ? (kn.json.items || kn.json.knowledge).length : 0);
-  check('AI 知识库可读', kn.status === 200 && knCount > 0, `entries=${knCount}`);
+  check('AI 知识图谱可读', kn.status === 200 && knCount > 0, `entries=${knCount}`);
 
   const failed = checks.filter(c => !c.ok);
   for (const c of checks) console.log(`${c.ok ? 'PASS' : 'FAIL'}  ${c.name}${c.detail ? '  (' + c.detail + ')' : ''}`);

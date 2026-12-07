@@ -208,7 +208,7 @@ function homeKbCard(k) {
   return `<a class="hm-kb" href="#/q/${k.questionId}">
     <div class="hm-kb-top">
       <span class="hm-kb-sub">${esc(k.subject || '通识')}</span>
-      <span class="hm-kb-use">被引用 ${Number(k.uses || 0)} 次</span>
+      <span class="hm-kb-use">知识复用 ${Number(k.uses || 0)} 次</span>
     </div>
     <h4>${esc(cut(k.title, 26))}</h4>
     <p>${esc(cut(k.body, 96))}</p>
@@ -233,30 +233,60 @@ async function viewHome() {
         <div class="qa-tag">${item.tag}</div>
         <h4>${esc(item.q)}</h4>
         <div class="qa-ai">
-          <div class="qa-ai-head"><span class="qa-badge">AI</span><b>初步回答</b><em>置信度 ${item.conf}%</em></div>
+          <div class="qa-ai-head"><span class="qa-badge">AI</span><b>初步推演</b><em>置信度 ${item.conf}%</em></div>
           <p>${esc(item.ai)}</p>
         </div>
         <div class="qa-tea"><span class="qa-ava">师</span><div><b>${esc(item.by)}</b><p>${esc(item.a)}</p></div></div>
       </article>`
   ).join('');
 
+  const qTotal = Number(s.questions || 0);
+  const qAnswered = Number(s.answeredQuestions || 0);
+
   return `
   <div class="hm">
     <section class="hm-hero">
       <div class="hm-hero-wash" aria-hidden="true"></div>
       <div class="hm-hero-inner">
-        <p class="hm-eyebrow" data-reveal><i class="hm-live"></i>师范生与一线教师 · 课堂经验共建</p>
-        <h1 class="hm-title" data-reveal style="--d:.06s">青蓝桥</h1>
-        <p class="hm-tagline" data-reveal style="--d:.1s">青，取之于蓝，而青于蓝</p>
-        <div class="hm-lead" data-reveal style="--d:.14s">
-          <p>师范生把课上真正卡住的地方写下来，一线教师补上自己当时是怎么处理的。</p>
-          <p>AI 先给一版初步回应，教师的做法随后收进知识库；下次遇到相近的问题，回答就能更贴近教室里的实际情况。</p>
+        <div class="hm-hero-grid">
+          <div class="hm-hero-copy">
+            <p class="hm-eyebrow" data-reveal><i class="hm-live"></i>AI 赋能教研共同体</p>
+            <h1 class="hm-title" data-reveal style="--d:.06s">聚焦课堂真实困境，<br /><span class="hm-serif-inline">共研教学破局策略</span></h1>
+            <p class="hm-lead" data-reveal style="--d:.12s">拒绝空泛提问。请将学段、进度、已尝试的教学干预及学生真实反馈结构化呈现，AI 与名师将基于精准情境为您提供定制化解答。</p>
+            <div class="hm-cta" data-reveal style="--d:.16s">
+              <a class="hm-btn hm-btn-solid" href="#/student">发起教研<span>→</span></a>
+              <a class="hm-btn hm-btn-line" href="#/teacher">名师解惑</a>
+            </div>
+            <p class="hm-alt" data-reveal style="--d:.2s">无需登录，也可先到 <a href="#/square">教研广场</a> 或 <a href="#/knowledge">知识图谱</a> 旁听观摩</p>
+          </div>
+
+          <aside class="hm-flow" data-reveal style="--d:.1s">
+            <div class="hm-flow-head"><span>教研闭环</span><em>三步流转</em></div>
+            <ol class="hm-flow-list">
+              <li>
+                <span class="hm-flow-n">01</span>
+                <div>
+                  <h4>结构化提问</h4>
+                  <p>提供真实课堂情境与教学干预细节，触发 AI 初步推理。</p>
+                </div>
+              </li>
+              <li>
+                <span class="hm-flow-n">02</span>
+                <div>
+                  <h4>实践性真知</h4>
+                  <p>名师提炼破局的关键动作与话术，提供实战经验支点。</p>
+                </div>
+              </li>
+              <li>
+                <span class="hm-flow-n">03</span>
+                <div>
+                  <h4>生成式沉淀</h4>
+                  <p>经验被拆解为可复用的知识图谱，赋能下一次相似情境的教研。</p>
+                </div>
+              </li>
+            </ol>
+          </aside>
         </div>
-        <div class="hm-cta hm-cta-center" data-reveal style="--d:.18s">
-          <a class="hm-btn hm-btn-solid" href="#/student">学生提问<span>→</span></a>
-          <a class="hm-btn hm-btn-line" href="#/teacher">教师回答</a>
-        </div>
-        <p class="hm-alt" data-reveal style="--d:.22s">也可以先逛逛 <a href="#/square">问答广场</a>，所有提问和回答都公开，不用登录</p>
       </div>
 
       <div class="hm-marquee" id="marquee">
@@ -265,66 +295,50 @@ async function viewHome() {
     </section>
 
     <section class="hm-section hm-analytics" data-reveal>
-      <div class="hm-two">
-        <div class="hm-glass hm-panel">
-          <div class="hm-panel-head"><span>站里现在的样子</span><em>实时统计</em></div>
-          <div class="hm-panel-big">
-            <b data-count="${Number(s.questions || 0)}">0</b>
-            <span>个公开问题，<br/>背后是 ${Number(s.students || 0)} 位师范生、${Number(s.teachers || 0)} 位一线教师</span>
-          </div>
-          <div class="hm-bars">
-            <div class="hm-bar">
-              <div class="hm-bar-top"><span>已有教师精答</span><em>${Number(s.answeredQuestions || 0)} / ${Number(s.questions || 0)}</em></div>
-              <div class="hm-track"><i data-w="${Number(s.coverRate || 0)}" style="--c:#1DC47D"></i></div>
-            </div>
-            <div class="hm-bar">
-              <div class="hm-bar-top"><span>AI 初答平均置信度</span><em>${Number(s.avgConfidence || 0)}%</em></div>
-              <div class="hm-track"><i data-w="${Number(s.avgConfidence || 0)}" style="--c:#B48F17"></i></div>
-            </div>
-            <div class="hm-bar">
-              <div class="hm-bar-top"><span>经验被再次引用</span><em>${Number(s.reused || 0)} 次</em></div>
-              <div class="hm-track"><i data-w="${Math.min(100, Number(s.reused || 0) * 12)}" style="--c:#14181d"></i></div>
-            </div>
-          </div>
-          <p class="hm-panel-note">数字不大。每一条后面是一个具体的班、一节具体的课。</p>
+      <div class="hm-board-head"><span>平台实时教研看板</span><em>随平台动态更新</em></div>
+      <div class="hm-stats">
+        <div class="hm-stat">
+          <b data-count="${qTotal}">0</b>
+          <span>项公开教研议题</span>
         </div>
-
-        <div class="hm-copy">
-          <h2>先把问题写具体，<br/><span class="hm-serif-inline">回答才可能具体</span></h2>
-          <p>"我是师范生，怎么上课？"这样的问题，谁也答不了。把学段、进度、你已经试过的做法、学生的反应写进去，别人才知道从哪儿接话。</p>
-          <ul class="hm-list">
-            <li><b>提问</b>写清班级情况和你试过的办法，AI 立刻给一版初步回应。</li>
-            <li><b>回答</b>教师不必写完整方案，一个具体动作、一句当时说的话就够。</li>
-            <li><b>沉淀</b>教师写下的内容被切分入库，下一个相似问题可以直接引用。</li>
-          </ul>
-          <a class="hm-textlink" href="#/square">先看看别人都问了什么 →</a>
+        <div class="hm-stat">
+          <b><i data-count="${qAnswered}">0</i><em>/${qTotal}</em></b>
+          <span>已有名师精答</span>
+        </div>
+        <div class="hm-stat">
+          <b><i data-count="${Number(s.avgConfidence || 0)}">0</i><em>%</em></b>
+          <span>AI 推演置信度均值</span>
+        </div>
+        <div class="hm-stat">
+          <b><i data-count="${Number(s.reused || 0)}">0</i><em>次</em></b>
+          <span>经验复用次数</span>
         </div>
       </div>
     </section>
 
     <section class="hm-section hm-entries">
       <div class="hm-sec-head" data-reveal>
-        <h2>三个入口，<span class="hm-serif-inline">各管一段</span></h2>
-        <p>按身份进去，做该做的事。不想登录也能读广场里的内容。</p>
+        <h2>三大协同场域，<span class="hm-serif-inline">构筑教研闭环</span></h2>
+        <p>按身份进入对应工作台，无需登录即可浏览全站公开教研对话。</p>
       </div>
 
       <div class="hm-entry-grid">
         <article class="hm-entry" data-reveal style="--d:.04s">
-          <div class="hm-entry-top"><span>01 / 学生提问</span><em>需要学生账号</em></div>
-          <h3>写下你卡住的那一刻</h3>
-          <p>班级情况、教学进度、你已经试过什么、学生什么反应。写得越具体，AI 的第一版越有用，教师也更容易接着往下说。</p>
+          <div class="hm-entry-top"><span>01 / 学生端</span><em>需师范生账号</em></div>
+          <h3>直击课堂真问题</h3>
+          <p>描述真实教学情境，记录初步尝试。问题越具体，AI 的初版推演与名师的实战回应就越精准。</p>
           <div class="hm-entry-visual" id="qaBlock">${qaSlides}
             <div class="qa-dots">${HOME_QA.map((_, i) => `<i class="${i === 0 ? 'on' : ''}"></i>`).join('')}</div>
           </div>
-          <a class="hm-entry-go" href="#/student">进入提问 <span>→</span></a>
+          <a class="hm-entry-go" href="#/student">进入师范生工作台 <span>→</span></a>
         </article>
 
         <article class="hm-entry hm-entry-key" data-reveal style="--d:.1s">
-          <div class="hm-entry-top"><span>02 / 教师回答</span><em>需要教师账号</em></div>
-          <h3>把经验留给下一个人</h3>
-          <p>工作台把 AI 答不准、还没人接的问题排在前面。你写的过程不用完整，具体到动作和顺序，比讲原则管用。</p>
+          <div class="hm-entry-top"><span>02 / 教师端</span><em>需一线教师账号</em></div>
+          <h3>共享实践性智慧</h3>
+          <p>工作台优先推送 AI 置信度低或待解决的议题。请教师聚焦具体教学动作与应对策略，您的经验将被系统收录入云端教研库。</p>
           <div class="hm-entry-visual hm-chart">
-            <div class="hm-chart-head"><span>教师补充后，同类问题的置信度</span><em>示意</em></div>
+            <div class="hm-chart-head"><span>教师补充后，同类议题的置信度</span><em>示意</em></div>
             <svg viewBox="0 0 300 150" class="hm-chart-svg" aria-hidden="true">
               <defs>
                 <linearGradient id="areaFill" x1="0" y1="0" x2="0" y2="1">
@@ -348,15 +362,15 @@ async function viewHome() {
                 </g>
               </g>
             </svg>
-            <div class="hm-chart-foot"><span>第 1 次提问</span><span>同类问题第 5 次</span></div>
+            <div class="hm-chart-foot"><span>第 1 次提问</span><span>同类议题第 5 次</span></div>
           </div>
-          <a class="hm-entry-go" href="#/teacher">进入工作台 <span>→</span></a>
+          <a class="hm-entry-go" href="#/teacher">进入一线教师工作台 <span>→</span></a>
         </article>
 
         <article class="hm-entry" data-reveal style="--d:.16s">
-          <div class="hm-entry-top"><span>03 / 问答广场</span><em>无需登录</em></div>
-          <h3>看别人怎么问、怎么答</h3>
-          <p>全站的提问和回答都在这里，包括 AI 的初答、教师的补充，以及置信度是怎么变的。可以按学科筛，也能直接搜。</p>
+          <div class="hm-entry-top"><span>03 / 广场端</span><em>无需登录</em></div>
+          <h3>观摩教研共同体</h3>
+          <p>汇聚全站教研对话，完整呈现 AI 初答、名师补充及置信度演化过程。支持按学科标签精准检索，无需登录即可旁听。</p>
           <div class="hm-entry-visual hm-tree">
             <svg viewBox="0 0 300 160" class="hm-tree-svg" aria-hidden="true">
               <g fill="none" stroke="rgba(18,24,32,.17)" stroke-width="1.2">
@@ -369,7 +383,7 @@ async function viewHome() {
                 <path d="M215 102 C215 122,265 122,265 140"/>
               </g>
               <g fill="rgba(18,24,32,.62)" font-size="8" text-anchor="middle" font-family="inherit">
-                <text x="180" y="38">提问</text>
+                <text x="180" y="38">议题</text>
                 <text x="105" y="97">学科</text><text x="150" y="97">学段</text><text x="215" y="97">场景</text>
                 <text x="70" y="152">语文</text><text x="120" y="152">数学</text><text x="230" y="152">备课</text><text x="265" y="152">班级</text>
               </g>
@@ -383,7 +397,7 @@ async function viewHome() {
             </svg>
             <p class="hm-tree-note">一条回答被拆成学科、学段、场景，按需要检索</p>
           </div>
-          <a class="hm-entry-go" href="#/square">随便看看 <span>→</span></a>
+          <a class="hm-entry-go" href="#/square">进入教研广场 <span>→</span></a>
         </article>
       </div>
     </section>
@@ -391,27 +405,27 @@ async function viewHome() {
     <section class="hm-section hm-kbsec">
       <div class="hm-sec-head hm-sec-head-row" data-reveal>
         <div>
-          <h2>AI 知识库</h2>
-          <p>教师写下的每一条，都会变成一条可以被检索、被引用的经验。</p>
+          <h2>AI 知识图谱</h2>
+          <p>一线名师的结构化智慧沉淀。每一条解答都将转化为可检索、可复用的教研知识节点。</p>
         </div>
         <a class="hm-btn hm-btn-line hm-btn-sm" href="#/knowledge">全部 ${Number(s.knowledge || 0)} 条 →</a>
       </div>
       <div class="hm-kb-grid">
-        ${topKb.length ? topKb.map(homeKbCard).join('') : '<div class="hm-kb-empty">知识库还是空的。等第一条教师回答，它就会出现。</div>'}
+        ${topKb.length ? topKb.map(homeKbCard).join('') : '<div class="hm-kb-empty">知识图谱还是空的。等第一条名师解答，它就会出现。</div>'}
       </div>
     </section>
 
     <section class="hm-final">
       <div class="hm-final-glow"></div>
-      <h2 data-reveal>你的第一个问题，<br/><span class="hm-serif-inline">也会成为别人能查到的一条</span></h2>
-      <p data-reveal style="--d:.06s">不用等平台攒够经验。现在问，AI 现在就答；教师答完，下一个问的人就能快一点。</p>
+      <h2 data-reveal>你的每一次发问，<br /><span class="hm-serif-inline">都在拓宽教研共同体的边界</span></h2>
+      <p data-reveal style="--d:.06s">无需等待平台完善，即刻提问即可触发 AI 协同推演。名师的每一次解答，都将成为下一个相似情境的破局之光。</p>
       <div class="hm-cta hm-cta-center" data-reveal style="--d:.1s">
-        <a class="hm-btn hm-btn-solid" href="#/student">学生提问<span>→</span></a>
-        <a class="hm-btn hm-btn-line" href="#/teacher">教师回答</a>
+        <a class="hm-btn hm-btn-solid" href="#/student">抛出议题<span>→</span></a>
+        <a class="hm-btn hm-btn-line" href="#/teacher">传授经验</a>
       </div>
       <div class="hm-final-foot">
-        <span>青蓝桥 · 师范生与一线教师的课堂经验库</span>
-        <span><a href="#/about">AI 学习机制</a> · <a href="#/square">问答广场</a> · <a href="#/knowledge">知识库</a></span>
+        <span>青蓝桥 · 跨越理论与实践的鸿沟，构建师范生教研成长共同体。</span>
+        <span><a href="#/about">关于我们</a> · <a href="#/about">教研机制</a> · <a href="#/about">隐私声明</a></span>
       </div>
     </section>
   </div>`;
@@ -645,9 +659,9 @@ async function viewSquare() {
   const s = state.stats;
 
   const tabs = [
-    ['all', '全部问题'],
-    ['waiting', '等待教师回答'],
-    ['answered', '已有教师精答'],
+    ['all', '全部议题'],
+    ['waiting', '待解决'],
+    ['answered', '已精答'],
   ];
 
   const listHtml = items.length
@@ -658,11 +672,11 @@ async function viewSquare() {
         <div class="qitem-top">
           ${subjectPill(q.subject)}
           ${q.accepted ? '<span class="pill pill-ok">已解决</span>' : ''}
-          ${q.teacherAnswered ? `<span class="pill pill-teacher">${q.answerCount} 位教师已答</span>` : '<span class="pill pill-wait">待教师回答</span>'}
+          ${q.teacherAnswered ? `<span class="pill pill-teacher">${q.answerCount} 位名师已答</span>` : '<span class="pill pill-wait">待教师回答</span>'}
           ${(q.tags || []).slice(0, 2).map((t) => `<span class="pill pill-line">#${esc(t)}</span>`).join('')}
         </div>
         <h3>${esc(q.title)}</h3>
-        <p class="excerpt">${esc(q.aiPreview || q.excerpt)}</p>
+        <p class="excerpt">${esc(q.excerpt || q.aiPreview)}</p>
         <div class="qitem-meta">
           <span>${esc(q.author.name)}</span>
           <i class="dot"></i>
@@ -670,24 +684,24 @@ async function viewSquare() {
           <i class="dot"></i>
           <span>${q.views} 次浏览</span>
           <i class="dot"></i>
-          <span class="ai-mini">AI 初答置信度 <span class="bar"><i style="width:${Math.round(q.aiConfidence * 100)}%"></i></span> ${Math.round(q.aiConfidence * 100)}%</span>
+          <span class="ai-mini">AI 推演置信度 <span class="bar"><i style="width:${Math.round(q.aiConfidence * 100)}%"></i></span> ${Math.round(q.aiConfidence * 100)}%</span>
           <i class="dot"></i>
-          <span>AI 已学 ${q.learnedCount} 条经验</span>
+          <span>AI 已关联 ${q.learnedCount} 条经验</span>
         </div>
       </a>`
         )
         .join('')
-    : `<div class="empty"><strong>没有匹配的问题</strong>换个筛选条件，或者去提第一个问题。</div>`;
+    : `<div class="empty"><strong>没有匹配的议题</strong>换个筛选条件，或者去发起第一个议题。</div>`;
 
   return `
   <div class="page-head">
     <div>
-      <h2>问答广场</h2>
-      <p>所有人的提问与回答，包括 AI 的初答和教师的精答。不用登录就能读。</p>
+      <h2>教研广场</h2>
+      <p>汇聚全站真实教学议题。透明化展示 AI 初答、名师实战经验及置信度演化过程，无需登录即可观摩旁听。</p>
     </div>
     <div class="row" style="gap:8px">
-      <a class="btn btn-ghost btn-sm" href="#/student">我要提问</a>
-      <a class="btn btn-sm" href="#/teacher">我是教师</a>
+      <a class="btn btn-ghost btn-sm" href="#/student">发起议题</a>
+      <a class="btn btn-sm" href="#/teacher">名师解惑</a>
     </div>
   </div>
 
@@ -704,14 +718,14 @@ async function viewSquare() {
           <button data-act="sort" data-v="latest" class="${state.filters.sort === 'latest' ? 'on' : ''}">最新</button>
           <button data-act="sort" data-v="hot" class="${state.filters.sort === 'hot' ? 'on' : ''}">最热</button>
         </div>
-        <div class="search"><input type="text" id="searchInput" placeholder="搜索问题、标签…" value="${esc(state.filters.q)}" /></div>
+        <div class="search"><input type="text" id="searchInput" placeholder="搜索教研议题、标签…" value="${esc(state.filters.q)}" /></div>
       </div>
       <div class="card qlist">${listHtml}</div>
     </div>
 
     <aside class="stack">
       <div class="card aside-card">
-        <h4>🕘 平台最近发生</h4>
+        <h4>实时教研动态</h4>
         <div class="timeline">
           ${
             activity.items.length
@@ -724,7 +738,7 @@ async function viewSquare() {
         </div>
       </div>
       <div class="card aside-card">
-        <h4>📚 知识库学科分布</h4>
+        <h4>知识图谱学科分布</h4>
         ${
           Object.keys(s.bySubject || {}).length
             ? Object.entries(s.bySubject)
@@ -735,13 +749,13 @@ async function viewSquare() {
                     <b style="font-weight:600;color:var(--ink-2)">${v} 条</b></div>`
                 )
                 .join('')
-            : '<div class="muted small">还没有教师经验入库</div>'
+            : '<div class="muted small">还没有教研经验入库</div>'
         }
-        <a class="btn btn-soft btn-sm btn-block" style="margin-top:12px" href="#/knowledge">查看 AI 知识库</a>
+        <a class="btn btn-soft btn-sm btn-block" style="margin-top:12px" href="#/knowledge">查看知识图谱</a>
       </div>
       <div class="card aside-card">
-        <h4>⚙️ 当前 AI 引擎</h4>
-        <p class="small muted" style="line-height:1.7">${esc(s.provider)}<br/>平均初答置信度 ${s.avgConfidence}%</p>
+        <h4>当前 AI 引擎</h4>
+        <p class="small muted" style="line-height:1.7">系统运行中：${esc(s.provider)}<br/>平均推演置信度 ${s.avgConfidence}%</p>
       </div>
     </aside>
   </div>`;
@@ -751,34 +765,35 @@ async function viewSquare() {
 function roleGate(role, label) {
   if (state.me && state.me.role === role) return '';
   const isOther = Boolean(state.me);
-  const roleText = role === 'teacher' ? '一线教师' : '师范生';
-  const otherHref = role === 'teacher' ? '#/student' : '#/teacher';
-  const otherLabel = role === 'teacher' ? '学生提问' : '教师回答';
-  const desc =
-    role === 'teacher'
-      ? '这里只对一线教师开放：工作台优先排 AI 答不准、还没有人回答的问题，你写下的做法会被 AI 学走。'
-      : '这里只对师范生账号开放：写下问题，AI 立刻给初答，教师随后补上具体做法，你可以采纳其中一条。';
+  const isTeacher = role === 'teacher';
+  const roleText = isTeacher ? '一线教师' : '师范生';
+  const otherHref = isTeacher ? '#/student' : '#/teacher';
+  const otherLabel = isTeacher ? '发起议题' : '名师解惑';
+  const tag = isTeacher ? '教师场域 · 一线名师通道' : '学生场域 · 师范生专属通道';
+  const desc = isTeacher
+    ? '此工作台面向一线教师开放。系统将优先为您推送“AI 置信度较低”或“待解决”的真实教学议题。您的实战经验将被沉淀入云端知识图谱，赋能未来教研。'
+    : '此场域仅面向师范生开放。提交真实教学困惑，AI 将即时生成初步推演，一线名师随后提供实战经验补充，助您构建批判性教研思维。';
   return `
   <div class="gate">
     <div class="gate-card">
-      <span class="gate-tag">${esc(label)} · 仅限${roleText}</span>
-      <h2>${isOther ? '这个区域需要换一个身份' : `请先用${roleText}账号登录`}</h2>
+      <span class="gate-tag">${esc(tag)}</span>
+      <h2>${isOther ? '这个区域需要换一个身份' : `请使用${roleText}${isTeacher ? '' : '专属'}账号登录`}</h2>
       <p>${desc}</p>
       ${
         isOther
-          ? `<p class="muted small" style="margin-top:8px">你当前登录的是「${state.me.role === 'teacher' ? '一线教师' : '师范生'}」账号（${esc(state.me.name)}）。</p>`
+          ? `<p class="muted small" style="margin-top:8px">您当前登录的是「${state.me.role === 'teacher' ? '一线教师' : '师范生'}」账号（${esc(state.me.name)}）。</p>`
           : ''
       }
       <div class="row">
         ${
           isOther
-            ? `<a class="btn" href="${otherHref}">去${otherLabel}</a><button class="btn btn-ghost" data-act="logout">切换账号</button>`
-            : role === 'teacher'
-              ? `<button class="btn" data-act="login">登录</button><button class="btn btn-ghost" data-act="register-teacher">注册教师账号</button>`
-              : `<button class="btn" data-act="login">登录</button><button class="btn btn-ghost" data-act="register">注册学生账号</button>`
+            ? `<a class="btn" href="${otherHref}">前往${otherLabel}</a><button class="btn btn-ghost" data-act="logout">切换账号</button>`
+            : isTeacher
+              ? `<button class="btn" data-act="login">登 录</button><button class="btn btn-ghost" data-act="register-teacher">注册教师账号</button>`
+              : `<button class="btn" data-act="login">登 录</button><button class="btn btn-ghost" data-act="register">注册师范生账号</button>`
         }
       </div>
-      <p class="gate-foot">不想登录也行：<a href="#/square">问答广场</a> 和 <a href="#/knowledge">AI 知识库</a> 都能随便看。</p>
+      <p class="gate-foot">无需登录，您亦可直接前往 <a href="#/square">教研广场</a> 或 <a href="#/knowledge">知识图谱</a> 进行观摩。</p>
     </div>
   </div>`;
 }
@@ -811,7 +826,7 @@ async function viewQuestion(id) {
       </article>`
         )
         .join('')
-    : `<div class="card empty"><strong>还没有教师回答</strong>AI 的初答已经在上面了，欢迎一线教师补充你的做法。</div>`;
+    : `<div class="card empty"><strong>还没有名师回应</strong>AI 的初步推演已经在上面了，欢迎一线教师补充实战经验。</div>`;
 
   const ai = q.aiAnswer;
   const aiHtml = ai
@@ -821,7 +836,7 @@ async function viewQuestion(id) {
         <div class="avatar ai">AI</div>
         <div class="t">AI 初答 <span>· ${esc(ai.model)} · ${timeAgo(ai.createdAt)}</span></div>
         <span class="pill pill-ai">置信度 ${esc(ai.confidenceLabel)}</span>
-        ${ai.selfSources > 0 ? '<span class="pill pill-ok">已学习本题教师回答</span>' : ''}
+        ${ai.selfSources > 0 ? '<span class="pill pill-ok">已吸收本题名师解答</span>' : ''}
         ${confBar(ai.confidence)}
       </div>
       <div class="md">${md(ai.text)}</div>
@@ -844,7 +859,7 @@ async function viewQuestion(id) {
           : ''
       }
       <div class="ai-tools">
-        ${q.learnedCount > 0 ? `<button class="btn btn-ghost btn-sm" data-act="relearn" data-q="${q.id}">↻ 用最新知识重新回答</button>` : '<span class="muted small">教师回答后，这里会出现「用最新知识重新回答」</span>'}
+        ${q.learnedCount > 0 ? `<button class="btn btn-ghost btn-sm" data-act="relearn" data-q="${q.id}">↻ 用最新知识重新回答</button>` : '<span class="muted small">名师回应后，这里会出现「用最新知识重新回答」</span>'}
         <span class="muted small" style="margin-left:auto">
           ${ai.calibrated ? `已由 ${esc(ai.calibratedBy || '教师')} 校准 · ` : ''}本题已沉淀 ${q.learnedCount} 条教师经验
         </span>
@@ -855,7 +870,7 @@ async function viewQuestion(id) {
   const editorHtml = isTeacher
     ? `<div class="card editor">
         <div class="card-head"><h3>写下你的一线做法</h3><span class="pill pill-teacher">教师精答</span></div>
-        <p class="muted small" style="margin-bottom:12px">具体一点：你当时怎么做的、效果如何、有什么坑。你的回答会进入 AI 知识库，被复用到同类问题上。</p>
+        <p class="muted small" style="margin-bottom:12px">具体一点：你当时怎么做的、效果如何、有什么坑。你的回答会沉淀进 AI 知识图谱，被复用到同类议题上。</p>
         <textarea id="answerBody" placeholder="例：先说结论…… 具体做法有三条：第一……"></textarea>
         <div class="row between" style="margin-top:12px">
           <span class="muted small">回答后 AI 会立即学习这条经验</span>
@@ -914,7 +929,7 @@ async function viewQuestion(id) {
                   (s) => `<a class="sim-item" href="#/q/${s.id}"><strong>${esc(s.title)}</strong><span>${esc(s.subject)} · 来自 ${esc(s.teacher)} 的经验</span></a>`
                 )
                 .join('')
-            : '<div class="muted small">暂无相似问题，这会成为知识库里的新种子。</div>'
+            : '<div class="muted small">暂无相似议题，这会成为知识图谱里的新节点。</div>'
         }
       </div>
       <div class="card aside-card">
@@ -926,7 +941,7 @@ async function viewQuestion(id) {
                   (k) => `<div class="kb-item"><b>${esc(k.teacherName)}</b> 的经验已入库<br/><span class="muted">被 AI 复用 ${k.uses || 0} 次 · ${timeAgo(k.createdAt)}</span></div>`
                 )
                 .join('')
-            : '<div class="muted small">教师回答后，经验会即时入库。</div>'
+            : '<div class="muted small">名师回应后，经验会即时入库。</div>'
         }
       </div>
       ${
@@ -944,18 +959,18 @@ async function viewQuestion(id) {
 
 /* ------------------------------ 提问页 ------------------------------ */
 async function viewStudent() {
-  const gate = roleGate('student', '学生提问');
+  const gate = roleGate('student', '发起议题');
   if (gate) return gate;
   const me = await api('/api/me').catch(() => ({ questions: [] }));
   const form = await askFormView();
   return `
   <div class="page-head">
     <div>
-      <h2>学生提问</h2>
-      <p>写清场景，AI 立即作答；教师看到后会补上自己的做法。问题和回答都会公开。</p>
+      <h2>发起议题</h2>
+      <p>描述真实教学情境与已尝试的做法，AI 即时生成初步推演；名师随后补充实战经验。议题与回应全站公开。</p>
     </div>
     <div class="row" style="gap:8px">
-      <a class="btn btn-ghost btn-sm" href="#/square">去广场看看</a>
+      <a class="btn btn-ghost btn-sm" href="#/square">前往教研广场</a>
     </div>
   </div>` + form + studentMine(me);
 }
@@ -965,8 +980,8 @@ function studentMine(me) {
   return `
   <div class="page-head" style="margin-top:34px;margin-bottom:12px">
     <div>
-      <h2 style="font-size:17px">我的提问</h2>
-      <p>${qs.length ? '点进去看 AI 初答和教师精答，可以采纳其中一条。' : '还没有提过问题。'}</p>
+      <h2 style="font-size:17px">我的议题</h2>
+      <p>${qs.length ? '点进去看 AI 初答与名师精答，可以采纳其中一条。' : '还没有发起过议题。'}</p>
     </div>
   </div>
   <div class="card qlist">
@@ -981,7 +996,7 @@ function studentMine(me) {
               </a>`
             )
             .join('')
-        : '<div class="empty"><strong>还没有提问</strong>上面写一个，AI 会马上回答你。</div>'
+        : '<div class="empty"><strong>还没有议题</strong>上面写一个，AI 会马上给出初步推演。</div>'
     }
   </div>`;
 }
@@ -1071,7 +1086,7 @@ function bindAsk() {
             ? `<div class="sources">${r.relevant
                 .map((s) => `<a class="source-chip" href="#/q/${s.id}">📎 ${esc(s.teacher)}：《${esc(s.title)}》</a>`)
                 .join('')}</div>`
-            : `<p class="small muted" style="margin-top:10px">暂时没有相似经验——你的问题会成为知识库里的新种子。</p>`;
+            : `<p class="small muted" style="margin-top:10px">暂时没有相似经验——你的议题会成为知识图谱里的新节点。</p>`;
       }
       const head = $('#previewCard .ai-head');
       if (head) {
@@ -1128,7 +1143,7 @@ function resumeAskDraft() {
 
 /* ------------------------------ 教师工作台 ------------------------------ */
 async function viewWorkbench() {
-  const gate = roleGate('teacher', '教师回答');
+  const gate = roleGate('teacher', '名师解惑');
   if (gate) return gate;
   if (!state.me) {
     return `<div class="card empty" style="padding:60px 20px">
@@ -1160,7 +1175,7 @@ async function viewWorkbench() {
       </a>`
         )
         .join('')
-    : `<div class="empty"><strong>暂时没有待回答的问题</strong>所有问题都已有教师参与，辛苦了。</div>`;
+    : `<div class="empty"><strong>暂时没有待精答的议题</strong>所有问题都已有教师参与，辛苦了。</div>`;
 
   const myAnswersHtml = me.answers.length
     ? me.answers
@@ -1172,7 +1187,7 @@ async function viewWorkbench() {
           </div>`
         )
         .join('')
-    : `<div class="empty"><strong>你还没有回答过问题</strong>从左边挑一个 AI 也答不准的问题试试。</div>`;
+    : `<div class="empty"><strong>你还没有回应过议题</strong>从左边挑一个 AI 也答不准的问题试试。</div>`;
 
   const myQuestionsHtml = me.questions.length
     ? me.questions
@@ -1184,21 +1199,21 @@ async function viewWorkbench() {
           </a>`
         )
         .join('')
-    : `<div class="empty"><strong>还没有提过问题</strong><a href="#/ask" style="color:var(--brand)">去问一个 →</a></div>`;
+    : `<div class="empty"><strong>还没有提过问题</strong><a href="#/student" style="color:var(--brand)">去发起议题 →</a></div>`;
 
   const tab = state.wb.tab;
   return `
-  <div class="section-title"><h2>${isTeacher ? '教师回答' : '我的工作台'}</h2><span class="count">${isTeacher ? '把 AI 答不准的地方补上，它就学会了' : '看看你的问题被回答得怎么样'}</span></div>
+  <div class="section-title"><h2>${isTeacher ? '名师解惑' : '我的工作台'}</h2><span class="count">${isTeacher ? '优先处理 AI 置信度低的议题，经验将沉淀入知识图谱' : '看看你发起的议题被回应得怎么样'}</span></div>
   <div class="stat-grid" style="margin-bottom:18px">
-    <div class="stat-cell"><b>${isTeacher ? todo.length : me.questions.length}</b><span>${isTeacher ? '待你回答' : '我的提问'}</span></div>
-    <div class="stat-cell"><b>${isTeacher ? lowConf.length : me.questions.filter((q) => q.teacherAnswered).length}</b><span>${isTeacher ? 'AI 低置信度' : '已获教师精答'}</span></div>
-    <div class="stat-cell"><b>${me.answers.length}</b><span>${isTeacher ? '我贡献的经验' : '我参与的回答'}</span></div>
+    <div class="stat-cell"><b>${isTeacher ? todo.length : me.questions.length}</b><span>${isTeacher ? '待你精答' : '我的议题'}</span></div>
+    <div class="stat-cell"><b>${isTeacher ? lowConf.length : me.questions.filter((q) => q.teacherAnswered).length}</b><span>${isTeacher ? 'AI 低置信度' : '已获名师精答'}</span></div>
+    <div class="stat-cell"><b>${me.answers.length}</b><span>${isTeacher ? '我贡献的经验' : '我参与的回应'}</span></div>
     <div class="stat-cell"><b>${state.stats.reused}</b><span>全站经验复用次数</span></div>
   </div>
   <div class="filterbar">
     <div class="tabs">
-      ${isTeacher ? `<button data-act="wbtab" data-v="todo" class="${tab === 'todo' ? 'on' : ''}">待精答的问题</button>` : ''}
-      <button data-act="wbtab" data-v="mine" class="${tab === 'mine' || !isTeacher ? 'on' : ''}">${isTeacher ? '我的回答' : '我的提问'}</button>
+      ${isTeacher ? `<button data-act="wbtab" data-v="todo" class="${tab === 'todo' ? 'on' : ''}">待精答议题</button>` : ''}
+      <button data-act="wbtab" data-v="mine" class="${tab === 'mine' || !isTeacher ? 'on' : ''}">${isTeacher ? '我的回答' : '我的议题'}</button>
     </div>
   </div>
   <div class="card qlist">${isTeacher && tab === 'todo' ? todoHtml : isTeacher ? myAnswersHtml : myQuestionsHtml}</div>`;
@@ -1212,12 +1227,12 @@ async function viewKnowledge() {
   const data = await api(`/api/knowledge?${qs}`);
   const s = state.stats;
   return `
-  <div class="section-title"><h2>AI 知识库</h2><span class="count">教师写下的每一条回答，都会变成可被检索、可被复用的经验</span></div>
+  <div class="section-title"><h2>AI 知识图谱</h2><span class="count">一线名师的结构化智慧沉淀，每一条解答都是可检索、可复用的教研知识节点</span></div>
   <div class="stat-grid" style="margin-bottom:18px">
-    <div class="stat-cell"><b>${s.knowledge}</b><span>条已入库经验</span></div>
-    <div class="stat-cell"><b>${s.teacherAnswers}</b><span>条教师回答</span></div>
-    <div class="stat-cell"><b>${s.reused}</b><span>被 AI 复用次数</span></div>
-    <div class="stat-cell"><b>${s.avgConfidence}%</b><span>平均初答置信度</span></div>
+    <div class="stat-cell"><b>${s.knowledge}</b><span>条教研经验已入库</span></div>
+    <div class="stat-cell"><b>${s.teacherAnswers}</b><span>条一线教师解答</span></div>
+    <div class="stat-cell"><b>${s.reused}</b><span>知识图谱复用次数</span></div>
+    <div class="stat-cell"><b>${s.avgConfidence}%</b><span>平均推演置信度</span></div>
   </div>
   <div class="filterbar">
     <select data-act="kbsubject" style="width:auto;height:32px;padding:0 10px;font-size:12.5px">
@@ -1234,19 +1249,19 @@ async function viewKnowledge() {
                 <a href="#/q/${k.questionId}"><h3>《${esc(k.title)}》</h3></a>
                 <div class="row" style="gap:6px">
                   ${subjectPill(k.subject)}
-                  <span class="pill pill-ai">被复用 ${k.uses} 次</span>
+                  <span class="pill pill-ai">知识复用 ${k.uses} 次</span>
                 </div>
               </div>
               <p class="body">${esc(k.body)}</p>
               <div class="kb-meta">
                 <span>✍️ ${esc(k.teacherName)}${k.school ? ` · ${esc(k.school)}` : ''}</span>
                 <span>·</span><span>${timeAgo(k.createdAt)}</span>
-                <a href="#/q/${k.questionId}" style="margin-left:auto;color:var(--brand)">查看原问题 →</a>
+                <a href="#/q/${k.questionId}" style="margin-left:auto;color:var(--brand)">溯源教研议题 →</a>
               </div>
             </article>`
           )
           .join('')
-      : `<div class="card empty"><strong>知识库还是空的</strong>教师回答后，经验会自动出现在这里。</div>`
+      : `<div class="card empty"><strong>知识图谱还是空的</strong>名师回应后，经验会自动沉淀到这里。</div>`
   }`;
 }
 
@@ -1263,7 +1278,7 @@ function viewAbout() {
       <ol style="padding-left:20px">
         <li><b>提问即得答。</b>师范生提交问题后，平台会立刻用已有的教师经验检索、整合出一条初答——不等、不空转。查不到经验时，它会给出拆解框架，并明确告诉你"这个问题还没有教师回答过"。</li>
         <li><b>教师精答。</b>一线教师看到问题（工作台里优先展示 AI 置信度低的问题），写下自己的做法、踩过的坑、注意事项。</li>
-        <li><b>沉淀成知识。</b>每条教师回答会被单独索引，带上学科、标签、作者与来源问题，进入知识库，页面公开可见。</li>
+        <li><b>沉淀成知识。</b>每条教师回答会被单独索引，带上学科、标签、作者与来源问题，进入知识图谱，页面公开可见。</li>
         <li><b>下一次更准。</b>再有师范生问相似问题时，检索直接命中这些经验，AI 会引用"某位教师是这么做的"，并标注来源。同类问题越多，命中越稳。</li>
       </ol>
       <p>点问题页上的"用最新知识重新回答"，可以看到 AI 在同一道题上的答案如何被新经验改写——这就是学习发生的证据。</p>
@@ -1271,8 +1286,8 @@ function viewAbout() {
       <h2>AI 真的在"学习"吗</h2>
       <p>这里的"学习"不是重新训练模型，而是<span class="hl">可检索经验库 + 检索增强生成</span>：</p>
       <ul>
-        <li>教师每写一条回答，就多一条高质量的语料，并即时进入索引；</li>
-        <li>新问题到来时，系统先在知识库里找最相近的经验（按学科、标签、关键词与语义相近度排序），再让 AI 基于这些经验作答；</li>
+        <li>教师每写一条回答，就多一条高质量的语料，并即时进入图谱索引；</li>
+        <li>新问题到来时，系统先在知识图谱里找最相近的经验（按学科、标签、关键词与语义相近度排序），再让 AI 基于这些经验作答；</li>
         <li>每条回答都标注来源教师与原问题，可追溯、可纠错——比"模型记住了"更可控。</li>
       </ul>
       <p>这种方式的好处是透明：你能看到 AI 依据了哪几条经验。当经验不足时，它会老实说"置信度偏低"，把问题交给教师。</p>
@@ -1285,23 +1300,23 @@ function viewAbout() {
     </article>
     <aside class="stack">
       <div class="card aside-card">
-        <h4>🔁 一句话版本</h4>
-        <p class="small" style="line-height:1.8;color:var(--ink-2)">学生问 → AI 先答 → 教师精答 → 经验入库 → AI 答得更准 → 再有人问。</p>
+        <h4>一句话版本</h4>
+        <p class="small" style="line-height:1.8;color:var(--ink-2)">提出议题 → AI 推演 → 名师解惑 → 经验入库 → 下一次更准。</p>
       </div>
       <div class="card aside-card">
-        <h4>🧩 三种角色</h4>
+        <h4>三种角色</h4>
         <div class="kb-item"><b>师范生</b>：提问、看 AI 初答、采纳教师答案</div>
         <div class="kb-item"><b>一线教师</b>：精答、补充、被 AI 学习</div>
         <div class="kb-item"><b>AI 助教</b>：即时初答、标出置信度与来源</div>
       </div>
       <div class="card aside-card">
-        <h4>🚀 现在就开始</h4>
-        <p class="small muted" style="line-height:1.8;margin-bottom:12px">不用等平台攒够经验——你现在的问题，就是知识库的第一条种子。</p>
-        <a class="btn btn-sm btn-block" href="#/ask" style="margin-bottom:8px">提一个问题，看 AI 怎么答</a>
-        <a class="btn btn-ghost btn-sm btn-block" href="#/workbench">我是教师，去回答</a>
+        <h4>现在就开始</h4>
+        <p class="small muted" style="line-height:1.8;margin-bottom:12px">不用等平台攒够经验——你现在提出的议题，就是知识图谱的第一个节点。</p>
+        <a class="btn btn-sm btn-block" href="#/student" style="margin-bottom:8px">发起一个议题，看 AI 怎么推演</a>
+        <a class="btn btn-ghost btn-sm btn-block" href="#/teacher">我是教师，去解惑</a>
       </div>
       <div class="card aside-card">
-        <h4>📌 数据说明</h4>
+        <h4>数据说明</h4>
         <p class="small muted" style="line-height:1.8">数据保存在本地 <code>data/db.json</code>，可直接备份或迁移。示例内容仅用于演示，可在页面注册新账号后替换。</p>
       </div>
     </aside>
@@ -1373,7 +1388,7 @@ function openAuth(mode = 'login', presetRole = '') {
   const subjects = state.subjects.length ? state.subjects : ['语文', '数学', '英语', '通识'];
   box.innerHTML = `
     <h2>${mode === 'login' ? '登录青蓝桥' : '加入青蓝桥'}</h2>
-    <p class="sub">${mode === 'login' ? '提问、回答、让 AI 学到你的经验' : '师范生提问，一线教师回答，AI 在中间学习'}</p>
+    <p class="sub">${mode === 'login' ? '提出议题，获得名师经验，让 AI 持续迭代' : '师范生提问，名师解惑，AI 沉淀经验'}</p>
     <div class="modal-tabs">
       <button data-act="authtab" data-v="login" class="${mode === 'login' ? 'on' : ''}">登录</button>
       <button data-act="authtab" data-v="register" class="${mode === 'register' ? 'on' : ''}">注册</button>

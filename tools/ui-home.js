@@ -39,6 +39,11 @@ const check = (name, ok, extra = '') => results.push({ name, ok, extra });
     await send('Page.navigate', { url: BASE + hash });
     await sleep(wait);
   };
+  /* 带 token 的场景必须整页重载，否则页面仍在旧的登录态 */
+  const goFresh = async (hash, wait = 2400) => {
+    await send('Page.navigate', { url: BASE + '?r=' + Date.now() + hash });
+    await sleep(wait);
+  };
 
   /* 1. 首页 */
   await go('', 2400);
@@ -47,14 +52,14 @@ const check = (name, ok, extra = '') => results.push({ name, ok, extra });
   await go('#/', 2600);
 
   check('首页浅色主题生效', (await evaluate("document.body.classList.contains('is-home')")) === true);
-  check('大标题为青蓝桥', (await evaluate("(document.querySelector('.hm-title')||{}).innerText")) === '青蓝桥');
+  check('首屏主标题为方案文案', /聚焦课堂真实困境/.test(await evaluate("(document.querySelector('.hm-title')||{}).innerText || ''")));
   check('两个主要按钮', (await evaluate("document.querySelectorAll('.hm-cta a').length")) >= 2);
-  check('主按钮文字可见', (await evaluate("(document.querySelector('.hm-btn-solid')||{}).innerText || ''")).includes('学生提问'));
+  check('主按钮文字可见', (await evaluate("(document.querySelector('.hm-btn-solid')||{}).innerText || ''")).includes('发起教研'));
   check('主按钮为深底白字', (await evaluate("(() => { const s = getComputedStyle(document.querySelector('.hm-btn-solid')); return s.color + '|' + s.backgroundColor; })()")) === 'rgb(255, 255, 255)|rgb(20, 24, 29)');
-  check('副标题使用宋体', /Songti|SimSun|STSong|Noto Serif/.test(await evaluate("getComputedStyle(document.querySelector('.hm-tagline')).fontFamily")));
-  check('首屏为居中版（无 3D 卡）', (await evaluate("document.querySelector('#storyCard')")) === null);
+  check('主标题第二行用宋体', /Songti|SimSun|STSong|Noto Serif/.test(await evaluate("getComputedStyle(document.querySelector('.hm-title .hm-serif-inline')).fontFamily")));
+  check('首屏右侧有教研闭环三步', (await evaluate("document.querySelectorAll('.hm-flow-list li').length")) === 3);
   check('三个入口卡', (await evaluate("document.querySelectorAll('.hm-entry').length")) === 3);
-  check('知识库卡 3 张', (await evaluate("document.querySelectorAll('.hm-kb').length")) === 3);
+  check('知识图谱卡 3 张', (await evaluate("document.querySelectorAll('.hm-kb').length")) === 3);
   check('跑马灯存在', (await evaluate("!!document.querySelector('#marquee .hm-marquee-track')")) === true);
   check('页面背景为白色', (await evaluate("getComputedStyle(document.body).backgroundColor")) === 'rgb(255, 255, 255)');
 
@@ -63,7 +68,7 @@ const check = (name, ok, extra = '') => results.push({ name, ok, extra });
   await sleep(2200);
   const cntTarget = await evaluate("document.querySelector('[data-count]').dataset.count");
   check('数字滚动到真实值', (await evaluate("document.querySelector('[data-count]').textContent")) === cntTarget, 'target=' + cntTarget);
-  check('进度条已展开', (await evaluate("parseFloat(document.querySelector('.hm-track i').style.width) || 0")) > 10);
+  check('看板四格数据', (await evaluate("document.querySelectorAll('.hm-stat').length")) === 4);
 
   /* 图表揭示 */
   await evaluate("document.querySelector('.hm-chart').scrollIntoView({block:'center'})");
@@ -87,9 +92,9 @@ const check = (name, ok, extra = '') => results.push({ name, ok, extra });
   await evaluate("window.scrollTo(0,0)");
   await evaluate("document.querySelector('.hm-cta a[href=\"#/student\"]').click()");
   await sleep(1800);
-  check('点击进入学生提问', (await evaluate('location.hash')) === '#/student');
+  check('点击进入发起议题', (await evaluate('location.hash')) === '#/student');
   check('离开首页后恢复浅色', (await evaluate("document.body.classList.contains('is-home')")) === false);
-  check('学生页有身份门禁', /登录|学生账号/.test(await evaluate("document.querySelector('#app').innerText.slice(0,200)")));
+  check('学生页有身份门禁', /师范生|登录/.test(await evaluate("document.querySelector('#app').innerText.slice(0,200)")));
 
   /* 3. 登录学生 */
   await evaluate(`(async () => {
@@ -97,8 +102,9 @@ const check = (name, ok, extra = '') => results.push({ name, ok, extra });
     const d = await r.json();
     localStorage.setItem('ql_token', d.token);
   })()`);
-  await go('#/student', 2200);
-  check('学生可进入提问页', /我要提问|提问|草稿/.test(await evaluate("document.querySelector('#app').innerText.slice(0,400)")));
+  await goFresh('#/student', 2400);
+  const stuPage = await evaluate("document.querySelector('#app').innerText.slice(0,300)");
+  check('学生可进入发起议题页', /发起议题|提出你的问题|草稿/.test(stuPage), stuPage.replace(/\s+/g, ' ').slice(0, 90));
 
   /* 4. 教师门禁 + 教师页 */
   await go('#/teacher', 1800);
@@ -110,15 +116,15 @@ const check = (name, ok, extra = '') => results.push({ name, ok, extra });
     const d = await r.json();
     localStorage.setItem('ql_token', d.token);
   })()`);
-  await go('#/teacher', 2400);
-  check('教师可进入工作台', /工作台|待回答|回答/.test(await evaluate("document.querySelector('#app').innerText.slice(0,300)")));
+  await goFresh('#/teacher', 2600);
+  check('教师可进入工作台', /名师解惑|工作台|待精答/.test(await evaluate("document.querySelector('#app').innerText.slice(0,300)")));
 
   /* 5. 广场 / 知识库 */
   await go('#/square', 2200);
-  check('问答广场有内容', (await evaluate("document.querySelectorAll('#app a[href^=\"#/q/\"]').length")) > 0);
+  check('教研广场有内容', (await evaluate("document.querySelectorAll('#app a[href^=\"#/q/\"]').length")) > 0);
   await go('#/knowledge', 2200);
-  check('知识库有内容', (await evaluate("document.querySelectorAll('#app a[href^=\"#/q/\"]').length")) > 0);
-  check('知识库页不是暗色', (await evaluate("document.body.classList.contains('is-home')")) === false);
+  check('知识图谱有内容', (await evaluate("document.querySelectorAll('#app a[href^=\"#/q/\"]').length")) > 0);
+  check('知识图谱页不是暗色', (await evaluate("document.body.classList.contains('is-home')")) === false);
 
   /* 6. 横向溢出检查 */
   for (const w of [1440, 1024, 390]) {
