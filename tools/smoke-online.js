@@ -33,7 +33,7 @@ function check(name, ok, detail = '') { checks.push({ name, ok, detail }); }
   const home = req('/');
   const asset = (home.text.match(/app\.js\?v=([0-9a-z]+)/) || [])[1];
   check('首页 200', home.status === 200, `status=${home.status}`);
-  check('前端资源版本 20251208a', asset === '20251208a', `asset=${asset}`);
+  check('前端资源版本 20251208b', asset === '20251208b', `asset=${asset}`);
   check('首页三大场域入口（导航）', ['发起议题', '名师解惑', '教研广场', '知识图谱'].every(k => home.text.includes(k)));
 
   const js = req('/app.js');
@@ -44,8 +44,12 @@ function check(name, ok, detail = '') { checks.push({ name, ok, detail }); }
   const css = req('/styles.css');
   check('styles.css 可加载', css.status === 200 && css.text.length > 5000, `bytes=${css.text.length}`);
   check('JS 内含新路由', js.text.includes('#/student') && js.text.includes('#/teacher'), '');
-  check('首页三大场域在 JS 中', ['学生端', '教师端', '广场端', '教研闭环'].every(k => js.text.includes(k)));
+  check('首页三大场域在 JS 中', ['师范生端', '一线教师端', '教研广场端', '教研闭环'].every(k => js.text.includes(k)));
   check('JS 内不含旧首页函数 viewHowHeLearns', !js.text.includes('viewHowHeLearns'));
+  check('首页为居中大字首屏', js.text.includes('hm-hero-center') && js.text.includes('hm-title-center'));
+  check('首屏文案含教研理念', js.text.includes('以辩求真'));
+  const font = req('/assets/fonts/msz_qing.woff2');
+  check('毛笔字体资源可访问', font.status === 200 && font.text.length > 20000, `status=${font.status} bytes=${font.text.length}`);
 
   const health = req('/api/health');
   check('健康检查', health.status === 200 && health.json && health.json.ok === true, health.json ? `storage=${health.json.storage}` : '');
