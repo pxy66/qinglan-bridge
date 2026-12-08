@@ -268,7 +268,12 @@ body.is-home .user-chip small { color: #8f979f; }
   font-weight: 600;
   letter-spacing: .1em;
   text-indent: .1em;
-  color: #14181d;
+  background: linear-gradient(105deg, #0e9c8a 0%, #1f8fd6 42%, #3559d6 78%, #5b46c9 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  filter: drop-shadow(0 6px 18px rgba(47, 89, 214, .16));
 }
 .hm-subtitle {
   margin: 14px 0 0;
