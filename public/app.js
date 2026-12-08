@@ -245,47 +245,19 @@ async function viewHome() {
 
   return `
   <div class="hm">
-    <section class="hm-hero">
+    <section class="hm-hero hm-hero-center">
       <div class="hm-hero-wash" aria-hidden="true"></div>
       <div class="hm-hero-inner">
-        <div class="hm-hero-grid">
-          <div class="hm-hero-copy">
-            <p class="hm-eyebrow" data-reveal><i class="hm-live"></i>AI 赋能教研共同体</p>
-            <h1 class="hm-title" data-reveal style="--d:.06s">聚焦课堂真实困境，<br /><span class="hm-serif-inline">共研教学破局策略</span></h1>
-            <p class="hm-lead" data-reveal style="--d:.12s">拒绝空泛提问。请将学段、进度、已尝试的教学干预及学生真实反馈结构化呈现，AI 与名师将基于精准情境为您提供定制化解答。</p>
-            <div class="hm-cta" data-reveal style="--d:.16s">
-              <a class="hm-btn hm-btn-solid" href="#/student">发起教研<span>→</span></a>
-              <a class="hm-btn hm-btn-line" href="#/teacher">名师解惑</a>
-            </div>
-            <p class="hm-alt" data-reveal style="--d:.2s">无需登录，也可先到 <a href="#/square">教研广场</a> 或 <a href="#/knowledge">知识图谱</a> 旁听观摩</p>
+        <div class="hm-hero-stack">
+          <p class="hm-eyebrow" data-reveal><i class="hm-live"></i>聚焦课堂真问题，共研教研破局路径</p>
+          <h1 class="hm-title hm-title-center" data-reveal style="--d:.06s">青蓝桥</h1>
+          <p class="hm-subtitle" data-reveal style="--d:.09s">以‘以辩求真’为理念的师范生批判性教研思维协同发展场域</p>
+          <p class="hm-lead hm-lead-center" data-reveal style="--d:.12s">以结构化情境描述为认知起点。请完整呈现学段与教学进度、已实施的教学干预及学生真实反馈——系统将基于精准情境触发AI初步推演与名师实践性智慧的双通道回应，使每一次提问成为审辩决策—深度提问—重构创新螺旋闭环的实践起点。</p>
+          <div class="hm-cta hm-cta-center" data-reveal style="--d:.16s">
+            <a class="hm-btn hm-btn-solid" href="#/student">发起议题<span>→</span></a>
+            <a class="hm-btn hm-btn-line" href="#/teacher">名师解惑</a>
           </div>
-
-          <aside class="hm-flow" data-reveal style="--d:.1s">
-            <div class="hm-flow-head"><span>教研闭环</span><em>三步流转</em></div>
-            <ol class="hm-flow-list">
-              <li>
-                <span class="hm-flow-n">01</span>
-                <div>
-                  <h4>结构化提问</h4>
-                  <p>提供真实课堂情境与教学干预细节，触发 AI 初步推理。</p>
-                </div>
-              </li>
-              <li>
-                <span class="hm-flow-n">02</span>
-                <div>
-                  <h4>实践性真知</h4>
-                  <p>名师提炼破局的关键动作与话术，提供实战经验支点。</p>
-                </div>
-              </li>
-              <li>
-                <span class="hm-flow-n">03</span>
-                <div>
-                  <h4>生成式沉淀</h4>
-                  <p>经验被拆解为可复用的知识图谱，赋能下一次相似情境的教研。</p>
-                </div>
-              </li>
-            </ol>
-          </aside>
+          <p class="hm-alt" data-reveal style="--d:.2s"><a href="#/square">教研议题广场</a>｜全站公开教研对话·无需登录即可观摩</p>
         </div>
       </div>
 
@@ -295,38 +267,38 @@ async function viewHome() {
     </section>
 
     <section class="hm-section hm-analytics" data-reveal>
-      <div class="hm-board-head"><span>平台实时教研看板</span><em>随平台动态更新</em></div>
+      <div class="hm-board-head"><span>教研共同体运行看板</span><em>实时呈现协同教研的图谱沉淀态势</em></div>
       <div class="hm-stats">
         <div class="hm-stat">
           <b data-count="${qTotal}">0</b>
-          <span>项公开教研议题</span>
+          <span>公开教研议题数</span>
         </div>
         <div class="hm-stat">
           <b><i data-count="${qAnswered}">0</i><em>/${qTotal}</em></b>
-          <span>已有名师精答</span>
+          <span>名师精答覆盖率</span>
         </div>
         <div class="hm-stat">
           <b><i data-count="${Number(s.avgConfidence || 0)}">0</i><em>%</em></b>
-          <span>AI 推演置信度均值</span>
+          <span>AI推演置信度均值</span>
         </div>
         <div class="hm-stat">
           <b><i data-count="${Number(s.reused || 0)}">0</i><em>次</em></b>
-          <span>经验复用次数</span>
+          <span>实践性智慧复用频次</span>
         </div>
       </div>
     </section>
 
     <section class="hm-section hm-entries">
       <div class="hm-sec-head" data-reveal>
-        <h2>三大协同场域，<span class="hm-serif-inline">构筑教研闭环</span></h2>
-        <p>按身份进入对应工作台，无需登录即可浏览全站公开教研对话。</p>
+        <h2>三大协同场域｜<span class="hm-serif-inline">构筑‘情境触发—推演生成—智慧补正—图谱沉淀’教研闭环</span></h2>
+        <p>按身份进入对应工作台。未登录状态下可全景浏览公开教研对话，观察AI推演与名师补正之间的认知冲突如何被识别、协商与重构。</p>
       </div>
 
       <div class="hm-entry-grid">
         <article class="hm-entry" data-reveal style="--d:.04s">
-          <div class="hm-entry-top"><span>01 / 学生端</span><em>需师范生账号</em></div>
-          <h3>直击课堂真问题</h3>
-          <p>描述真实教学情境，记录初步尝试。问题越具体，AI 的初版推演与名师的实战回应就越精准。</p>
+          <div class="hm-entry-top"><span>01 / 师范生端｜</span><em>需师范生账号</em></div>
+          <h3>提出课堂真问题，触发认知冲突</h3>
+          <p>以结构化叙事呈现真实教学情境与初步干预尝试。情境的颗粒度决定AI推演与名师回应的靶向精度。每一次真问题的提出，即审辩决策力的启动；每一次对AI推演的质疑，即深度提问力的展开；每一次基于名师补正的修正，即重构创新力的落地。</p>
           <div class="hm-entry-visual" id="qaBlock">${qaSlides}
             <div class="qa-dots">${HOME_QA.map((_, i) => `<i class="${i === 0 ? 'on' : ''}"></i>`).join('')}</div>
           </div>
@@ -334,9 +306,9 @@ async function viewHome() {
         </article>
 
         <article class="hm-entry hm-entry-key" data-reveal style="--d:.1s">
-          <div class="hm-entry-top"><span>02 / 教师端</span><em>需一线教师账号</em></div>
-          <h3>共享实践性智慧</h3>
-          <p>工作台优先推送 AI 置信度低或待解决的议题。请教师聚焦具体教学动作与应对策略，您的经验将被系统收录入云端教研库。</p>
+          <div class="hm-entry-top"><span>02 / 一线教师端｜</span><em>需一线教师账号</em></div>
+          <h3>以实践性智慧补正AI推演</h3>
+          <p>工作台优先推送AI置信度偏低或尚未闭合的教研议题。请聚焦具体教学动作与情境化应对策略——您的每一段实践性智慧经结构化录入后，将沉淀为云端教研知识图谱的可复用节点，使典型案例中‘问题提出—研究设计—数据收集—结果解释’的完整逻辑显性化，破解教研思维内隐缺乏可视化的培养痛点。</p>
           <div class="hm-entry-visual hm-chart">
             <div class="hm-chart-head"><span>教师补充后，同类议题的置信度</span><em>示意</em></div>
             <svg viewBox="0 0 300 150" class="hm-chart-svg" aria-hidden="true">
@@ -368,9 +340,9 @@ async function viewHome() {
         </article>
 
         <article class="hm-entry" data-reveal style="--d:.16s">
-          <div class="hm-entry-top"><span>03 / 广场端</span><em>无需登录</em></div>
-          <h3>观摩教研共同体</h3>
-          <p>汇聚全站教研对话，完整呈现 AI 初答、名师补充及置信度演化过程。支持按学科标签精准检索，无需登录即可旁听。</p>
+          <div class="hm-entry-top"><span>03 / 教研广场端｜</span><em>无需登录</em></div>
+          <h3>全景观察师—生—机三元协同的知识生产</h3>
+          <p>汇聚全站教研对话，完整呈现‘AI初答—名师补正—置信度演化’的认知迭代轨迹，使内隐教研思维转化为可观察、可追踪、可改进的思维链。支持按学科、学段、场景进行多维度靶向检索。</p>
           <div class="hm-entry-visual hm-tree">
             <svg viewBox="0 0 300 160" class="hm-tree-svg" aria-hidden="true">
               <g fill="none" stroke="rgba(18,24,32,.17)" stroke-width="1.2">
@@ -405,8 +377,8 @@ async function viewHome() {
     <section class="hm-section hm-kbsec">
       <div class="hm-sec-head hm-sec-head-row" data-reveal>
         <div>
-          <h2>AI 知识图谱</h2>
-          <p>一线名师的结构化智慧沉淀。每一条解答都将转化为可检索、可复用的教研知识节点。</p>
+          <h2>AI教研知识图谱</h2>
+          <p>一线名师实践性智慧的结构化沉淀。每一例解答经语义拆解后，转化为可检索、可复用、可迁移的教研知识节点，使典型案例中‘问题提出—研究设计—数据收集—结果解释’的完整逻辑显性化，并使内隐教研思维转化为可观察、可追踪、可改进的思维链，支撑相似情境下的靶向调用。</p>
         </div>
         <a class="hm-btn hm-btn-line hm-btn-sm" href="#/knowledge">全部 ${Number(s.knowledge || 0)} 条 →</a>
       </div>
@@ -417,14 +389,14 @@ async function viewHome() {
 
     <section class="hm-final">
       <div class="hm-final-glow"></div>
-      <h2 data-reveal>你的每一次发问，<br /><span class="hm-serif-inline">都在拓宽教研共同体的边界</span></h2>
-      <p data-reveal style="--d:.06s">无需等待平台完善，即刻提问即可触发 AI 协同推演。名师的每一次解答，都将成为下一个相似情境的破局之光。</p>
+      <h2 data-reveal>每一次真问题的提出，<br /><span class="hm-serif-inline">都在重构教研共同体的认知边界</span></h2>
+      <p data-reveal style="--d:.06s">即时提问即触发AI协同推演。名师的每一次实践性回应，都在为相似教学情境储备破局资源。</p>
       <div class="hm-cta hm-cta-center" data-reveal style="--d:.1s">
         <a class="hm-btn hm-btn-solid" href="#/student">抛出议题<span>→</span></a>
         <a class="hm-btn hm-btn-line" href="#/teacher">传授经验</a>
       </div>
       <div class="hm-final-foot">
-        <span>青蓝桥 · 跨越理论与实践的鸿沟，构建师范生教研成长共同体。</span>
+        <span>青蓝桥｜弥合理论与实践的认知鸿沟，构建师范生批判性教研思维的发展共同体</span>
         <span><a href="#/about">关于我们</a> · <a href="#/about">教研机制</a> · <a href="#/about">隐私声明</a></span>
       </div>
     </section>

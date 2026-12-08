@@ -52,12 +52,13 @@ const check = (name, ok, extra = '') => results.push({ name, ok, extra });
   await go('#/', 2600);
 
   check('首页浅色主题生效', (await evaluate("document.body.classList.contains('is-home')")) === true);
-  check('首屏主标题为方案文案', /聚焦课堂真实困境/.test(await evaluate("(document.querySelector('.hm-title')||{}).innerText || ''")));
+  check('首屏大字标题为青蓝桥', /青蓝桥/.test(await evaluate("(document.querySelector('.hm-title')||{}).innerText || ''")));
   check('两个主要按钮', (await evaluate("document.querySelectorAll('.hm-cta a').length")) >= 2);
-  check('主按钮文字可见', (await evaluate("(document.querySelector('.hm-btn-solid')||{}).innerText || ''")).includes('发起教研'));
+  check('主按钮文字可见', (await evaluate("(document.querySelector('.hm-btn-solid')||{}).innerText || ''")).includes('发起议题'));
   check('主按钮为深底白字', (await evaluate("(() => { const s = getComputedStyle(document.querySelector('.hm-btn-solid')); return s.color + '|' + s.backgroundColor; })()")) === 'rgb(255, 255, 255)|rgb(20, 24, 29)');
-  check('主标题第二行用宋体', /Songti|SimSun|STSong|Noto Serif/.test(await evaluate("getComputedStyle(document.querySelector('.hm-title .hm-serif-inline')).fontFamily")));
-  check('首屏右侧有教研闭环三步', (await evaluate("document.querySelectorAll('.hm-flow-list li').length")) === 3);
+  check('首屏为居中版式', (await evaluate("!!document.querySelector('.hm-hero-center .hm-hero-stack')")) === true);
+  check('标题使用毛笔字体', /QLB HuaTi/.test(await evaluate("getComputedStyle(document.querySelector('.hm-title-center')).fontFamily")));
+  check('副标题含教研理念文案', /以辩求真/.test(await evaluate("(document.querySelector('.hm-subtitle')||{}).innerText || ''")));
   check('三个入口卡', (await evaluate("document.querySelectorAll('.hm-entry').length")) === 3);
   check('知识图谱卡 3 张', (await evaluate("document.querySelectorAll('.hm-kb').length")) === 3);
   check('跑马灯存在', (await evaluate("!!document.querySelector('#marquee .hm-marquee-track')")) === true);
