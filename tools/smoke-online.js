@@ -33,7 +33,7 @@ function check(name, ok, detail = '') { checks.push({ name, ok, detail }); }
   const home = req('/');
   const asset = (home.text.match(/app\.js\?v=([0-9a-z]+)/) || [])[1];
   check('首页 200', home.status === 200, `status=${home.status}`);
-  check('前端资源版本 20251208b', asset === '20251208b', `asset=${asset}`);
+  check('前端资源版本已带缓存戳', /^\d{8}[a-z]$/.test(asset || ''), `asset=${asset}`);
   check('首页三大场域入口（导航）', ['发起议题', '名师解惑', '教研广场', '知识图谱'].every(k => home.text.includes(k)));
 
   const js = req('/app.js');
