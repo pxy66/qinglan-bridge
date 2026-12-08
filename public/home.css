@@ -3,26 +3,6 @@
    仅作用于 body.is-home，不影响站内其他页面
    ============================================================ */
 
-/* 毛笔花体字「青蓝桥」——本地托管分片，离线可用 */
-@font-face {
-  font-family: 'QLB HuaTi';
-  src: url('assets/fonts/msz_qing.woff2') format('woff2');
-  font-weight: 400; font-style: normal; font-display: block;
-  unicode-range: U+9752;
-}
-@font-face {
-  font-family: 'QLB HuaTi';
-  src: url('assets/fonts/msz_lan.woff2') format('woff2');
-  font-weight: 400; font-style: normal; font-display: block;
-  unicode-range: U+84DD;
-}
-@font-face {
-  font-family: 'QLB HuaTi';
-  src: url('assets/fonts/msz_qiao.woff2') format('woff2');
-  font-weight: 400; font-style: normal; font-display: block;
-  unicode-range: U+6865;
-}
-
 body.is-home {
   background: #fff;
   background-image: none;
@@ -281,19 +261,14 @@ body.is-home .user-chip small { color: #8f979f; }
 }
 .hm-hero-center .hm-eyebrow { font-size: 12.5px; }
 .hm-title-center {
-  margin-top: 20px;
-  font-family: 'QLB HuaTi', var(--hm-serif), serif;
-  font-size: clamp(86px, 15vw, 172px);
-  line-height: 1.14;
-  font-weight: 400;
-  letter-spacing: .04em;
-  padding-bottom: .12em;
-  background: linear-gradient(105deg, #0e9c8a 0%, #1f8fd6 42%, #3559d6 78%, #5b46c9 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  color: transparent;
-  filter: drop-shadow(0 6px 18px rgba(47, 89, 214, .16));
+  margin-top: 16px;
+  font-family: var(--hm-serif);
+  font-size: clamp(60px, 9.6vw, 104px);
+  line-height: 1.2;
+  font-weight: 600;
+  letter-spacing: .1em;
+  text-indent: .1em;
+  color: #14181d;
 }
 .hm-subtitle {
   margin: 14px 0 0;
@@ -301,16 +276,28 @@ body.is-home .user-chip small { color: #8f979f; }
   font-size: clamp(15px, 1.8vw, 19px);
   letter-spacing: .12em;
   color: #9aa2aa;
+  text-wrap: balance;
 }
 .hm-lead-center {
-  margin-top: 30px;
-  max-width: 640px;
+  margin-top: 26px;
+  max-width: 620px;
   text-align: center;
   font-size: 14.5px;
-  line-height: 2.05;
-  color: #59626b;
+  line-height: 2;
+  color: #4d565f;
+  text-wrap: pretty;
 }
-.hm-hero-center .hm-cta { margin-top: 30px; }
+.hm-lead-sub {
+  margin-top: 10px;
+  max-width: 620px;
+  text-align: center;
+  font-size: 13px;
+  line-height: 1.95;
+  color: #8c949c;
+  text-wrap: pretty;
+}
+.hm-hero-center .hm-cta { margin-top: 26px; }
+.hm-keep { white-space: nowrap; }
 .hm-hero-center .hm-alt { text-align: center; }
 
 /* 跑马灯 */
@@ -609,10 +596,11 @@ body.is-home .user-chip small { color: #8f979f; }
   .hm-hero { padding-top: 150px; min-height: auto; }
   .hm-hero-inner { padding: 0 20px 48px; }
   .hm-title { font-size: clamp(27px, 7.4vw, 36px); line-height: 1.34; }
-  .hm-title-center { font-size: clamp(56px, 21vw, 88px); line-height: 1.18; }
-  .hm-subtitle { font-size: 13px; letter-spacing: .08em; }
+  .hm-title-center { font-size: clamp(42px, 13vw, 62px); line-height: 1.2; letter-spacing: .08em; text-indent: .08em; }
+  .hm-subtitle { font-size: 13px; letter-spacing: .05em; line-height: 1.95; }
   .hm-lead { font-size: 13.5px; line-height: 1.98; }
-  .hm-lead-center { margin-top: 24px; }
+  .hm-lead-center { margin-top: 22px; }
+  .hm-lead-sub { margin-top: 8px; font-size: 12px; line-height: 1.9; }
   .hm-btn { height: 48px; padding: 0 22px; font-size: 13.5px; }
   .hm-flow { padding: 22px 20px; }
   .hm-flow-list p { font-size: 11.5px; }

@@ -48,8 +48,8 @@ function check(name, ok, detail = '') { checks.push({ name, ok, detail }); }
   check('JS 内不含旧首页函数 viewHowHeLearns', !js.text.includes('viewHowHeLearns'));
   check('首页为居中大字首屏', js.text.includes('hm-hero-center') && js.text.includes('hm-title-center'));
   check('首屏文案含教研理念', js.text.includes('以辩求真'));
-  const font = req('/assets/fonts/msz_qing.woff2');
-  check('毛笔字体资源可访问', font.status === 200 && font.text.length > 20000, `status=${font.status} bytes=${font.text.length}`);
+  check('首屏标题不用毛笔字', !js.text.includes('hm-title-center') || !homeCss.text.includes('QLB HuaTi'));
+  check('首屏文案分两层', js.text.includes('hm-lead-sub'));
 
   const health = req('/api/health');
   check('健康检查', health.status === 200 && health.json && health.json.ok === true, health.json ? `storage=${health.json.storage}` : '');

@@ -251,8 +251,9 @@ async function viewHome() {
         <div class="hm-hero-stack">
           <p class="hm-eyebrow" data-reveal><i class="hm-live"></i>聚焦课堂真问题，共研教研破局路径</p>
           <h1 class="hm-title hm-title-center" data-reveal style="--d:.06s">青蓝桥</h1>
-          <p class="hm-subtitle" data-reveal style="--d:.09s">以‘以辩求真’为理念的师范生批判性教研思维协同发展场域</p>
-          <p class="hm-lead hm-lead-center" data-reveal style="--d:.12s">以结构化情境描述为认知起点。请完整呈现学段与教学进度、已实施的教学干预及学生真实反馈——系统将基于精准情境触发AI初步推演与名师实践性智慧的双通道回应，使每一次提问成为审辩决策—深度提问—重构创新螺旋闭环的实践起点。</p>
+          <p class="hm-subtitle" data-reveal style="--d:.09s">秉持「以辩求真」理念的师范生批判性教研思维协同发展场域</p>
+          <p class="hm-lead hm-lead-center" data-reveal style="--d:.12s">以结构化情境描述为认知起点：学段与教学进度、已实施的教学干预、学生的真实反馈。</p>
+          <p class="hm-lead-sub" data-reveal style="--d:.14s">系统据此触发 AI 初步推演与名师实践性智慧的双通道回应，让每一次提问都成为<span class="hm-keep">「审辩决策—深度提问—重构创新」</span>螺旋闭环的实践起点。</p>
           <div class="hm-cta hm-cta-center" data-reveal style="--d:.16s">
             <a class="hm-btn hm-btn-solid" href="#/student">发起议题<span>→</span></a>
             <a class="hm-btn hm-btn-line" href="#/teacher">名师解惑</a>
